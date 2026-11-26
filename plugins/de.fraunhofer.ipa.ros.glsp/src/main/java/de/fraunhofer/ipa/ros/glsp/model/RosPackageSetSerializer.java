@@ -947,7 +947,7 @@ final class RosPackageSetSerializer {
     private String renderInterface(final InterfaceType iface, final String indent) {
         StringBuilder sb = new StringBuilder();
         String inner = indent + "  ";
-        sb.append(indent).append(iface.getName()).append(":\n");
+        sb.append(indent).append(RosDslText.nameLiteral(iface.getName())).append(":\n");
         EReference specRef = RosDslText.specFeature(iface);
         sb.append(inner).append("type: ").append(RosDslText.quote(RosDslText.refText(state, iface, specRef))).append('\n');
         if (iface.getNamespace() != null) {
@@ -968,7 +968,7 @@ final class RosPackageSetSerializer {
         String inner = indent + "  ";
         String type = RosDslText.renderParameterType(param.getType(), inner);
         StringBuilder sb = new StringBuilder();
-        sb.append(indent).append(param.getName()).append(":\n");
+        sb.append(indent).append(RosDslText.nameLiteral(param.getName())).append(":\n");
         sb.append(inner).append("type: ").append(type == null ? "String" : type).append('\n');
         if (param.getNamespace() != null) {
             sb.append(inner).append("ns: ").append(RosDslText.renderNamespace(param.getNamespace())).append('\n');

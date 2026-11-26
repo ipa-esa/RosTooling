@@ -85,7 +85,15 @@ public final class RosPackageSetEditor {
             final String val,
             final String valType) {
         if (target instanceof Package pkg) {
-            return applyPackage(state, pkg, prop, key, val, valType);
+            if (applyPackage(state, pkg, prop, key, val, valType)) {
+                return true;
+            }
+            // A name lookup finds the package before an artifact of the same name; an edit that no
+            // package has is meant for that artifact.
+            Artifact namesake = pkg.getArtifact().stream()
+                    .filter(art -> pkg.getName() != null && pkg.getName().equals(art.getName()))
+                    .findFirst().orElse(null);
+            return namesake != null && apply(state, namesake, prop, key, val, valType);
         }
         if (target instanceof Artifact art) {
             if (is(prop, "name", "artifactName")) {
@@ -501,13 +509,13 @@ public final class RosPackageSetEditor {
             String prefix = iface instanceof ros.Publisher || iface instanceof ros.Subscriber
                     ? "topic"
                     : RosDslText.specClassFor(iface) == ServiceSpec.class ? "service" : "action";
-            iface.setName(nonBlank(key, uniqueName(existing, prefix)));
+            iface.setName(nonBlank(RosDslText.unquote(key), uniqueName(existing, prefix)));
             listFor(node, iface).add(iface);
             setInterfaceType(state, iface, nonBlank(val, defaultTypeFor(iface)));
         } else if (is(prop, "addParameter")) {
             List<String> existing = namesOfParams(node);
             Parameter param = RosFactory.eINSTANCE.createParameter();
-            param.setName(nonBlank(key, uniqueName(existing, "param")));
+            param.setName(nonBlank(RosDslText.unquote(key), uniqueName(existing, "param")));
             ParameterType pt = RosDslText.createParameterType(nonBlank(valType, "String"), val);
             param.setType(pt != null ? pt : RosDslText.createParameterType("String", val));
             node.getParameter().add(param);

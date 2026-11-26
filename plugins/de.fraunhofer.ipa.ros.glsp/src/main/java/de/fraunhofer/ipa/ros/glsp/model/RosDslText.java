@@ -1,5 +1,6 @@
 package de.fraunhofer.ipa.ros.glsp.model;
 
+import java.util.Set;
 import de.fraunhofer.ipa.ros.plugin.model.PluginBases;
 import java.util.ArrayList;
 import java.util.List;
@@ -474,6 +475,31 @@ public final class RosDslText {
     public static String qualifiedRefLiteral(final String ref) {
         String r = nullToEmpty(ref);
         return r.matches("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*") ? r : quote(r);
+    }
+
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
+    /**
+     * Identifiers that do not parse unquoted as a name: literals the lexer reads as a boolean or a
+     * number, and the keywords that fuse with the following colon and are not accepted as names.
+     */
+    private static final Set<String> RESERVED_NAMES = Set.of(
+            "true", "false", "e", "E",
+            "action", "actions", "actionclients", "actionservers", "artifacts", "connections", "default",
+            "dependencies", "durability", "fromFile", "fromGitRepo", "from", "history", "interfaces",
+            "message", "msgs", "namespace", "node", "nodes", "ns", "parameters", "processes",
+            "publishers", "qos", "request", "response", "serviceclients", "serviceservers", "srvs",
+            "subSystems", "subscribers", "threads", "type", "value");
+
+    /**
+     * A name as written in a model: unchanged when it is a plain identifier, quoted otherwise
+     * ({@code /topic}, {@code ~/action}, {@code a.b}).
+     */
+    public static String nameLiteral(final String name) {
+        if (name != null && PLAIN_NAME.matcher(name).matches() && !RESERVED_NAMES.contains(name)) {
+            return name;
+        }
+        return quote(name);
     }
 
     /** Quotes a DSL string literal with double quotes, escaping embedded quotes. */

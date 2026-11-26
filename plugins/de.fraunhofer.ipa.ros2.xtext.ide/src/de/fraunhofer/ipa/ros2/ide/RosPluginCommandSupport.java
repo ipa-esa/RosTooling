@@ -226,7 +226,7 @@ public final class RosPluginCommandSupport {
                         Resource res = loadToolResource(served, txt, rspRegistry);
                         ToolExecutionContext execCtx = new ToolExecutionContext(res, finalModelPath, txt, toolArgs);
                         ToolResult result = matchedTool.handler().execute(execCtx);
-                        return formatToolResult(result, fileUri);
+                        return rejectUnparsableText(formatToolResult(result, fileUri), res, rspRegistry);
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
@@ -247,7 +247,7 @@ public final class RosPluginCommandSupport {
         String txt = finalModelText != null ? finalModelText : extractResourceText(standaloneRes, finalModelPath);
         ToolExecutionContext execCtx = new ToolExecutionContext(standaloneRes, finalModelPath, txt, toolArgs);
         ToolResult result = matchedTool.handler().execute(execCtx);
-        return formatToolResult(result, fileUri);
+        return rejectUnparsableText(formatToolResult(result, fileUri), standaloneRes, rspRegistry);
     }
 
     public static Map<String, Object> getExtensionBlock(
@@ -854,6 +854,45 @@ public final class RosPluginCommandSupport {
             }
         }
         return null;
+    }
+
+    /**
+     * A tool result whose new model text does not parse is a failure, and the text is withheld so
+     * that no client writes it over the model.
+     */
+    private static Map<String, Object> rejectUnparsableText(
+            final Map<String, Object> result,
+            final Resource original,
+            final IResourceServiceProvider.Registry rspRegistry) {
+        if (original == null || !(result.get("updatedText") instanceof String text) || text.isEmpty()) {
+            return result;
+        }
+        IResourceServiceProvider rsp = rspRegistry.getResourceServiceProvider(original.getURI());
+        if (rsp == null) {
+            return result;
+        }
+        List<String> syntaxErrors = new ArrayList<>();
+        try {
+            Resource parsed = rsp.get(XtextResourceSet.class).createResource(original.getURI());
+            parsed.load(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), Map.of());
+            if (parsed instanceof XtextResource xtext && xtext.getParseResult() != null) {
+                for (var node : xtext.getParseResult().getSyntaxErrors()) {
+                    syntaxErrors.add("Line " + node.getStartLine() + ": " + node.getSyntaxErrorMessage().getMessage());
+                }
+            }
+        } catch (IOException e) {
+            syntaxErrors.add("Could not parse the new text: " + e.getMessage());
+        }
+        if (syntaxErrors.isEmpty()) {
+            return result;
+        }
+        String message = "The tool produced text that does not parse; the model was not changed.";
+        result.put("success", false);
+        result.put("message", message);
+        result.put("error", message + " " + String.join("; ", syntaxErrors));
+        result.put("errors", syntaxErrors);
+        result.remove("updatedText");
+        return result;
     }
 
     private static Map<String, Object> formatToolResult(final ToolResult res, final String fileUri) {

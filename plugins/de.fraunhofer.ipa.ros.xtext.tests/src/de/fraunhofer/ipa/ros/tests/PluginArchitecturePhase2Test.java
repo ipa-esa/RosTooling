@@ -591,6 +591,40 @@ public class PluginArchitecturePhase2Test {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    public void pluginToolTextThatDoesNotParseIsRefused() throws Exception {
+        PluginRegistry.INSTANCE.register(new RosToolingPlugin() {
+            @Override public String id() { return "de.example.writer"; }
+            @Override public String version() { return "1.0.0"; }
+            @Override public String supportedCoreVersionRange() { return "[3.6.0,4.0.0)"; }
+            @Override public List<BlockDescriptor> blocks() { return List.of(); }
+            @Override public void validate(final ValidationContext context) {}
+            @Override public void generatePackage(final PackageGenerationContext context) {}
+            @Override public List<PluginToolDescriptor> tools() {
+                return List.of(new PluginToolDescriptor("write", "Writes text", Map.of("type", "object"),
+                        ctx -> ToolResult.ok("done", String.valueOf(ctx.argString("text")), Map.of())));
+            }
+        });
+        String name = RosPluginCommandSupport.prefixedToolName("de.example.writer", "write");
+        var registry = ros2IdeInjector.getInstance(IResourceServiceProvider.Registry.class);
+        String model = "p:\n  artifacts:\n    a:\n      node: n\n";
+
+        Map<String, Object> broken = (Map<String, Object>) RosPluginCommandSupport.executePluginTool(
+                Map.of("prefixedName", name, "fileUri", "inmemory:/w.ros2", "modelText", model,
+                        "arguments", Map.of("text", model + "      publishers:\n        /x:\n          type: \"a/msg/B\"\n")),
+                null, registry);
+        assertEquals(Boolean.FALSE, broken.get("success"));
+        assertFalse(broken.containsKey("updatedText"));
+
+        Map<String, Object> valid = (Map<String, Object>) RosPluginCommandSupport.executePluginTool(
+                Map.of("prefixedName", name, "fileUri", "inmemory:/w.ros2", "modelText", model,
+                        "arguments", Map.of("text", model)),
+                null, registry);
+        assertEquals(Boolean.TRUE, valid.get("success"));
+        assertEquals(model, valid.get("updatedText"));
+    }
+
+    @Test
     public void multiPluginConflictsAndUnclaimedExternalPluginAreReportedClearly() throws Exception {
         EClass sharedSchema = createAuditSchema(null);
         BlockDescriptor conflictBlock = new BlockDescriptor(

@@ -443,8 +443,8 @@ public final class RosAstNodeModelSerializer {
                 int insertPos = findElementBlockEndOffset(text, lastExistingIfComp);
                 edits.add(new SpanEdit(insertPos, 0, "\n" + stripTrailingNewline(ifBlock.toString())));
             } else {
-                // Insert interfaces: block after namespace or from
-                int anchorOffset = findAfterFromOrNamespaceOffset(rosNode, nodeComp, text);
+                // Insert interfaces: block after namespace or from, and after slots: when present
+                int anchorOffset = findBeforeInterfacesOffset(rosNode, nodeComp, text);
                 String section = "\n      interfaces:\n" + stripTrailingNewline(ifBlock.toString());
                 edits.add(new SpanEdit(anchorOffset, 0, section));
             }
@@ -742,7 +742,8 @@ public final class RosAstNodeModelSerializer {
         if (currentUnquoted.equals(newValue)) {
             return;
         }
-        boolean needsQuotes = wasQuoted || preferQuotes || newValue.contains("/") || newValue.contains("::") || newValue.contains(".");
+        boolean needsQuotes = wasQuoted || preferQuotes || newValue.contains("/") || newValue.contains("::") || newValue.contains(".")
+                || newValue.contains("~");
         char quoteChar = wasQuoted && currentRaw.startsWith("'") ? '\'' : '"';
         String replacement = needsQuotes ? quoteChar + newValue + quoteChar : newValue;
         edits.add(new SpanEdit(start, end - start, replacement));
@@ -1076,7 +1077,7 @@ public final class RosAstNodeModelSerializer {
             prefix = "ac->";
             targetRef = formatInterfaceTargetCrossRef(acRef.getFrom());
         }
-        String line = indent + "- " + ri.getName() + ": " + prefix + " \"" + targetRef + "\"\n";
+        String line = indent + "- " + RosDslText.nameLiteral(ri.getName()) + ": " + prefix + " \"" + targetRef + "\"\n";
         if (ri.getExtensions().isEmpty()) {
             return line;
         }
@@ -1102,7 +1103,7 @@ public final class RosAstNodeModelSerializer {
             }
         }
         StringBuilder sb = new StringBuilder();
-        sb.append(indent).append("- ").append(rp.getName()).append(": \"").append(targetRef).append("\"\n");
+        sb.append(indent).append("- ").append(RosDslText.nameLiteral(rp.getName())).append(": \"").append(targetRef).append("\"\n");
         sb.append(indent).append("  value: ").append(formatDslParameterValue(rp.getValue())).append("\n");
         return sb.toString();
     }
@@ -1285,6 +1286,19 @@ public final class RosAstNodeModelSerializer {
             return findLineEndOffsetWithoutNewline(text, lastNonHiddenOffset(fromNodes.get(0)));
         }
         return findElementBlockEndOffset(text, nodeComp);
+    }
+
+    private static int findBeforeInterfacesOffset(
+            final RosNode rosNode,
+            final ICompositeNode nodeComp,
+            final String text) {
+        for (int i = rosNode.getSlots().size() - 1; i >= 0; i--) {
+            ICompositeNode slotComp = NodeModelUtils.findActualNodeFor(rosNode.getSlots().get(i));
+            if (slotComp != null) {
+                return findElementBlockEndOffset(text, slotComp);
+            }
+        }
+        return findAfterFromOrNamespaceOffset(rosNode, nodeComp, text);
     }
 
     private static int findSystemNodesInsertionOffset(final String text, final ICompositeNode rootNode) {

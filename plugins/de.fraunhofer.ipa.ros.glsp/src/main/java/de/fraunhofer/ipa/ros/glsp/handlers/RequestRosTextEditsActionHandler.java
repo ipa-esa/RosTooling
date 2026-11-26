@@ -50,8 +50,22 @@ public class RequestRosTextEditsActionHandler extends AbstractActionHandler<Requ
         }
         String uri = rosModelState.getSourceUri() != null ? rosModelState.getSourceUri().toString() : "";
         List<Action> result = new ArrayList<>();
-        result.add(ResponseAction.respond(action, new SetRosTextEditsAction(uri, change.baseText, change.newText, edits)));
+        SetRosTextEditsAction response = new SetRosTextEditsAction(uri, change.baseText, change.newText, edits);
+        if (!change.newText.equals(change.baseText)) {
+            response.setSyntaxErrors(syntaxErrors());
+        }
+        result.add(ResponseAction.respond(action, response));
         result.addAll(modelSubmissionHandler.submitModel());
         return result;
+    }
+
+    private List<String> syntaxErrors() {
+        List<String> errors = new ArrayList<>();
+        rosModelState.getXtextResource().map(res -> res.getParseResult()).ifPresent(parsed -> {
+            for (var node : parsed.getSyntaxErrors()) {
+                errors.add("Line " + node.getStartLine() + ": " + node.getSyntaxErrorMessage().getMessage());
+            }
+        });
+        return errors;
     }
 }

@@ -145,6 +145,27 @@ public final class RosElementResolver {
         return Optional.empty();
     }
 
+    /** The interface or parameter written as {@code <artifact|node>.<name>}. */
+    private static Optional<EObject> findMember(final ros.Artifact art, final ros.Node node, final String ref) {
+        for (String owner : new String[] {art.getName(), node.getName()}) {
+            if (owner == null || !ref.startsWith(owner + ".")) {
+                continue;
+            }
+            String name = ref.substring(owner.length() + 1);
+            for (ros.InterfaceType iface : RosPackageSetEditor.allInterfaces(node)) {
+                if (name.equals(iface.getName())) {
+                    return Optional.of(iface);
+                }
+            }
+            for (ros.Parameter p : node.getParameter()) {
+                if (name.equals(p.getName())) {
+                    return Optional.of(p);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     /**
      * Semantic name lookup inside .ros2/.ros1/.ros models: package name, artifact name, node name,
      * {@code <artifact|node>.<interface|parameter>}, spec name or full name, and
@@ -176,6 +197,13 @@ public final class RosElementResolver {
                 }
                 if (nodeMatch) {
                     return Optional.of(node);
+                }
+                if (node != null) {
+                    // A member name may itself hold '.' or '/' ({@code drv./arm/cmd}), so try whole names first.
+                    Optional<EObject> member = findMember(art, node, idOrName);
+                    if (member.isPresent()) {
+                        return member;
+                    }
                 }
                 if (tail != null && node != null && (head.equals(art.getName()) || head.equals(node.getName()))) {
                     for (ros.InterfaceType iface : RosPackageSetEditor.allInterfaces(node)) {
