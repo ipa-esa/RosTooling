@@ -7,7 +7,10 @@ import org.eclipse.xtext.nodemodel.util.NodeModelUtils
 import org.eclipse.xtext.validation.Check
 import ros.InterfaceType
 import ros.Node
+import ros.Publisher
+import ros.QualityOfService
 import ros.RosPackage
+import ros.Subscriber
 
 /**
  * This class contains custom validation rules.
@@ -18,6 +21,33 @@ class Ros2Validator extends AbstractRos2Validator {
 
 	public static val ACTIVE_IN_NON_LIFECYCLE = 'activeInNonLifecycle'
 	public static val DUPLICATE_LIFECYCLE_STATE = 'duplicateLifecycleState'
+	public static val QOS_WITHOUT_DURABILITY = 'qosWithoutDurability'
+
+	/**
+	 * The model default of durability is transient_local, which the wrapper generators use when a
+	 * qos block does not write it. A preset profile replaces the whole block, and only publishers
+	 * and subscribers have their qos generated.
+	 */
+	@Check
+	def checkQosDurabilityIsWritten(QualityOfService qos) {
+		val owner = qos.eContainer
+		if (!(owner instanceof Publisher || owner instanceof Subscriber)) {
+			return
+		}
+		if (#['sensor_qos', 'services_qos', 'parameter_qos'].contains(qos.getQoSProfile)) {
+			return
+		}
+		if (NodeModelUtils.findNodesForFeature(qos, RosPackage.Literals.QUALITY_OF_SERVICE__DURABILITY).empty) {
+			warning(
+				"'qos' does not set 'durability', so the generated code uses transient_local, and a transient_local " +
+				"subscriber receives nothing from volatile publishers. Write 'durability: volatile' or " +
+				"'durability: transient_local'.",
+				owner,
+				RosPackage.Literals.INTERFACE_TYPE__QOS,
+				QOS_WITHOUT_DURABILITY
+			)
+		}
+	}
 
 	@Check
 	def checkActiveInOnlyOnLifecycleNode(InterfaceType interfaceType) {

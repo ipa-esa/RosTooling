@@ -6,6 +6,18 @@ package de.fraunhofer.ipa.rossystem.validation
 import de.fraunhofer.ipa.ros.plugin.spi.ExtensionBlockMerger
 import de.fraunhofer.ipa.ros.plugin.spi.PluginRegistry
 import de.fraunhofer.ipa.rossystem.scoping.RosSystemScopeProvider
+import org.eclipse.emf.common.util.URI
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils
+import primitives.AbstractType
+import primitives.Header
+import primitives.SizedArray
+import ros.ActionSpec
+import ros.ArrayTopicSpecMsgRef
+import ros.MessageDefinition
+import ros.ServiceSpec
+import ros.SpecBase
+import ros.TopicSpec
+import ros.TopicSpecMsgRef
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.List
@@ -63,9 +75,7 @@ class RosSystemValidator extends AbstractRosSystemValidator {
   public static val NOT_VALID_PATTERN = "The element has not a valid type"
   public static val TYPE_NOT_MATCH = "The ports have different types"
   public static val FROM_FILE_PATH = "FromFile"
-
-  Object from_type
-  Object to_type
+  public static val TYPE_DEFINITION_DIFFERS = 'connection.typeDefinitionDiffers'
 
 
   @Check
@@ -393,6 +403,8 @@ class RosSystemValidator extends AbstractRosSystemValidator {
       var connection_def = connection as RosSystemConnectionImpl
       var from_connection = connection_def.from
       var to_connection = connection_def.to
+      var EObject from_type = null
+      var EObject to_type = null
       if (from_connection === null || from_connection.eIsProxy || to_connection === null || to_connection.eIsProxy) {
           return
       }
@@ -425,8 +437,91 @@ class RosSystemValidator extends AbstractRosSystemValidator {
       }
 
       if (from_type !== to_type){
-          error("A connection can only be formed by interfaces with the same type, "+from_connection.name+" and "+to_connection.name+" have different types.", null, TYPE_NOT_MATCH)
+          // The same type can be defined in several model files, and each side of the connection
+          // may resolve to a different one of them.
+          if (!isSameTypeName(from_type, to_type)) {
+              error("A connection can only be formed by interfaces with the same type, "+from_connection.name+" and "+to_connection.name+" have different types.", null, TYPE_NOT_MATCH)
+          } else {
+              val fromSpec = from_type as SpecBase
+              val toSpec = to_type as SpecBase
+              if (definitionSignature(fromSpec) != definitionSignature(toSpec)) {
+                  warning("The type " + qualifiedTypeName(fromSpec) + " connecting " + from_connection.name + " and " + to_connection.name
+                      + " is defined differently in " + fileName(fromSpec) + " and " + fileName(toSpec) + ".",
+                      null, TYPE_DEFINITION_DIFFERS)
+              }
+          }
       }
+  }
+
+  def private boolean isSameTypeName(EObject first, EObject second) {
+      if (!(first instanceof SpecBase) || !(second instanceof SpecBase) || first.eIsProxy || second.eIsProxy
+          || first.eClass !== second.eClass) {
+          return false
+      }
+      val name = qualifiedTypeName(first as SpecBase)
+      return name !== null && name == qualifiedTypeName(second as SpecBase)
+  }
+
+  /** package/Name, or null for a spec outside a named package. */
+  def private String qualifiedTypeName(SpecBase spec) {
+      val owner = spec.eContainer
+      if (!(owner instanceof ros.Package) || spec.name === null || (owner as ros.Package).name === null) {
+          return null
+      }
+      return (owner as ros.Package).name + "/" + spec.name
+  }
+
+  def private String fileName(SpecBase spec) {
+      val uri = spec.eResource?.URI
+      return if (uri === null) "an unknown file" else URI.decode(uri.lastSegment)
+  }
+
+  /**
+   * The fields of a message, service or action in order: type, array marker and name. Quoting,
+   * the short or full spelling of a referenced type and constant values do not count.
+   */
+  def private List<List<String>> definitionSignature(SpecBase spec) {
+      val List<MessageDefinition> sections = switch (spec) {
+          TopicSpec: newArrayList(spec.message)
+          ServiceSpec: newArrayList(spec.request, spec.response)
+          ActionSpec: newArrayList(spec.goal, spec.result, spec.feedback)
+          default: newArrayList
+      }
+      return sections.map[fieldSignatures(it)].toList
+  }
+
+  def private List<String> fieldSignatures(MessageDefinition definition) {
+      if (definition === null) {
+          return newArrayList
+      }
+      return definition.messagePart.map[
+          val data = it.data ?: ""
+          typeSignature(it.type) + " " + data.split("=").head
+      ].toList
+  }
+
+  def private String typeSignature(AbstractType type) {
+      switch (type) {
+          SizedArray: typeSignature(type.element) + "[" + (if (type.bounded) "<=" else "") + type.size + "]"
+          TopicSpecMsgRef: referencedTypeName(type, type.reference)
+          ArrayTopicSpecMsgRef: referencedTypeName(type, type.reference) + "[]"
+          Header: "std_msgs/Header"
+          case null: ""
+          default: type.eClass.name
+      }
+  }
+
+  def private String referencedTypeName(EObject owner, SpecBase target) {
+      if (target !== null && !target.eIsProxy) {
+          val name = qualifiedTypeName(target)
+          if (name !== null) {
+              return name
+          }
+      }
+      // Unresolved: compare what is written, without quotes, brackets and the msg segment.
+      val node = NodeModelUtils.getNode(owner)
+      return if (node === null) "?"
+          else NodeModelUtils.getTokenText(node).replaceAll("[\"'\\[\\]\\s]", "").replace("/msg/", "/")
   }
 
 /*Check parameter assignments */
