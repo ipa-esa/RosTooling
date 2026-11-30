@@ -53,14 +53,19 @@ public final class RosElementResolver {
         Resource res = modelState.getSemanticResource();
         int scopeIdx = idOrName.indexOf(de.fraunhofer.ipa.ros.glsp.model.RosGModelFactory.SCOPE_SEPARATOR + "//");
         if (res != null && scopeIdx > 0) {
-            // "<subsystem element id>::<fragment in the subsystem's resource>"
+            // "<subsystem element id>::<fragment in the subsystem's resource>", once per level
             try {
-                EObject scope = res.getEObject(idOrName.substring(0, scopeIdx));
-                if (scope instanceof system.SubSystem sub && sub.getSystem() != null && sub.getSystem().eResource() != null) {
-                    EObject inner = sub.getSystem().eResource().getEObject(idOrName.substring(scopeIdx + 2));
-                    if (inner != null) {
-                        return Optional.of(inner);
-                    }
+                String[] scoped = idOrName.split(de.fraunhofer.ipa.ros.glsp.model.RosGModelFactory.SCOPE_SEPARATOR
+                        + "(?=//)");
+                EObject inner = res.getEObject(scoped[0]);
+                for (int i = 1; i < scoped.length && inner != null; i++) {
+                    inner = inner instanceof system.SubSystem sub && sub.getSystem() != null
+                            && sub.getSystem().eResource() != null
+                                    ? sub.getSystem().eResource().getEObject(scoped[i])
+                                    : null;
+                }
+                if (inner != null) {
+                    return Optional.of(inner);
                 }
             } catch (Exception ignored) {
                 // fall through

@@ -593,6 +593,9 @@ public class RosGModelFactory extends EMFGModelFactory {
         return null;
     }
 
+    /** Systems around the subsystem being built, so that a cycle of references ends. */
+    private final Set<system.System> enclosingSystems = new HashSet<>();
+
     protected GNode createSubSystemElement(
             final system.System outerSystem,
             final SubSystem subSystem,
@@ -625,11 +628,19 @@ public class RosGModelFactory extends EMFGModelFactory {
             try {
                 if (!collapsed) {
                     builder.size(340.0, 220.0);
+                    enclosingSystems.add(refSys);
                     for (Component childComp : refSys.getComponents()) {
                         if (childComp instanceof RosNode childNode) {
                             builder.add(createRosNodeElement(childNode, interfaceToPortId));
+                        } else if (childComp instanceof SubSystem nested
+                                && nested.getSystem() != outerSystem
+                                && !enclosingSystems.contains(nested.getSystem())) {
+                            // The outer system stays: only its connections cross subsystem borders
+                            builder.add(createSubSystemElement(
+                                    outerSystem, nested, interfaceToPortId, collapsedInterfaceToSubId));
                         }
                     }
+                    enclosingSystems.remove(refSys);
                 } else {
                     addCollapsedBoundaryPorts(
                             outerSystem, refSys, subId, sysName, builder,
