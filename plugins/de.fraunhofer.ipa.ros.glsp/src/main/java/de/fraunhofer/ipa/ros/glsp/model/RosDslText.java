@@ -1,5 +1,6 @@
 package de.fraunhofer.ipa.ros.glsp.model;
 
+import de.fraunhofer.ipa.ros.glsp.handlers.EditRosPropertyOperationHandler;
 import java.util.Set;
 import de.fraunhofer.ipa.ros.plugin.model.PluginBases;
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ import ros.ArrayTopicSpecMsgRef;
 import ros.InterfaceType;
 import ros.Parameter;
 import ros.ParameterArrayType;
+import ros.ParameterSequence;
 import ros.ParameterBase64Type;
 import ros.ParameterBoolean;
 import ros.ParameterBooleanType;
@@ -254,6 +256,10 @@ public final class RosDslText {
         String kw = keyword == null ? "" : keyword.trim();
         String def = defaultRaw == null ? null : defaultRaw.trim();
         boolean hasDefault = def != null && !def.isEmpty();
+        Matcher array = ARRAY_PARAMETER.matcher(kw);
+        if (array.matches()) {
+            return createArrayParameterType(array.group(1), hasDefault ? def : null);
+        }
         switch (kw.toLowerCase()) {
             case "string": {
                 ParameterStringType t = RosFactory.eINSTANCE.createParameterStringType();
@@ -301,14 +307,103 @@ public final class RosDslText {
             }
             case "base64": case "byte":
                 return RosFactory.eINSTANCE.createParameterBase64Type();
-            case "array": {
-                ParameterArrayType t = RosFactory.eINSTANCE.createParameterArrayType();
-                t.setType(RosFactory.eINSTANCE.createParameterStringType());
-                return t;
-            }
             default:
                 return null;
         }
+    }
+
+    /** {@code Array} or {@code Array[Element]}; group 1 is the element type, if written. */
+    private static final Pattern ARRAY_PARAMETER =
+            Pattern.compile("(?i)^array\\s*(?:\\[\\s*(.+?)\\s*\\])?$");
+
+    /**
+     * An array parameter type. Without an element type it is taken from the default's items, and is
+     * String when there is no default. Null when the default is not a list of the element type.
+     */
+    private static ParameterType createArrayParameterType(final String elementKeyword, final String defaultRaw) {
+        List<String> items = null;
+        if (defaultRaw != null) {
+            items = EditRosPropertyOperationHandler.splitList(defaultRaw);
+            // The grammar has no empty list
+            if (items == null || items.isEmpty()) {
+                return null;
+            }
+        }
+        String keyword = elementKeyword != null ? elementKeyword : inferElementKeyword(items);
+        ParameterType element = createParameterType(keyword, null);
+        if (element == null) {
+            return null;
+        }
+        ParameterArrayType type = RosFactory.eINSTANCE.createParameterArrayType();
+        type.setType(element);
+        if (items != null) {
+            for (String item : items) {
+                if (!isLiteralOf(element, item)) {
+                    return null;
+                }
+            }
+            ParameterValue value = EditRosPropertyOperationHandler.createTypedParameterValue(defaultRaw, "array", type);
+            if (!(value instanceof ParameterSequence sequence)) {
+                return null;
+            }
+            type.setDefault(sequence);
+        }
+        return type;
+    }
+
+    private static String inferElementKeyword(final List<String> items) {
+        if (items == null) {
+            return "String";
+        }
+        if (items.stream().allMatch(i -> i.matches("-?\\d+"))) {
+            return "Integer";
+        }
+        if (items.stream().allMatch(i -> i.matches("-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?"))) {
+            return "Double";
+        }
+        if (items.stream().allMatch(i -> i.equalsIgnoreCase("true") || i.equalsIgnoreCase("false"))) {
+            return "Boolean";
+        }
+        // A nested list: the element is itself an array
+        if (items.stream().allMatch(i -> i.startsWith("["))) {
+            return "Array[" + inferElementKeyword(EditRosPropertyOperationHandler.splitList(items.get(0))) + "]";
+        }
+        return "String";
+    }
+
+    private static boolean isLiteralOf(final ParameterType type, final String item) {
+        String literal = unquote(item);
+        if (type instanceof ParameterStringType) {
+            return !item.startsWith("[");
+        }
+        if (type instanceof ParameterIntegerType) {
+            try {
+                Integer.parseInt(literal);
+                return true;
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }
+        if (type instanceof ParameterDoubleType) {
+            return literal.matches("-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?");
+        }
+        if (type instanceof ParameterBooleanType) {
+            return literal.equalsIgnoreCase("true") || literal.equalsIgnoreCase("false");
+        }
+        if (type instanceof ParameterArrayType nested) {
+            List<String> inner = EditRosPropertyOperationHandler.splitList(item);
+            return inner != null && !inner.isEmpty()
+                    && inner.stream().allMatch(i -> isLiteralOf(nested.getType(), i));
+        }
+        return false;
+    }
+
+    /** The type as {@link #createParameterType} takes it, with the element type of an array. */
+    public static String parameterTypeText(final ParameterType pt) {
+        if (pt instanceof ParameterArrayType array) {
+            return "Array[" + parameterTypeText(array.getType()) + "]";
+        }
+        return parameterTypeKeyword(pt);
     }
 
     /**
@@ -324,7 +419,9 @@ public final class RosDslText {
         if (pt instanceof ParameterArrayType arr) {
             String inner = renderParameterType(arr.getType(), continuationIndent);
             if (inner == null || inner.contains("\n")) return null;
-            return "Array [ " + inner + " ]";
+            String array = "Array [ " + inner + " ]";
+            return arr.getDefault() == null ? array : array + "\n" + continuationIndent + "default: "
+                    + RosAstNodeModelSerializer.formatDslParameterValue(arr.getDefault());
         }
         String kw = parameterTypeKeyword(pt);
         ParameterValue def = parameterTypeDefault(pt);

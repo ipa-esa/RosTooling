@@ -307,7 +307,7 @@ public class EditRosPropertyOperationHandler extends EMFOperationHandler<EditRos
     }
 
     /** The top-level items of {@code [..]}, quotes kept; null when {@code raw} is not a closed list. */
-    private static List<String> splitList(final String raw) {
+    public static List<String> splitList(final String raw) {
         String text = raw == null ? "" : raw.trim();
         if (text.length() < 2 || text.charAt(0) != '[' || text.charAt(text.length() - 1) != ']') {
             return null;

@@ -1,5 +1,6 @@
 package de.fraunhofer.ipa.ros.glsp.handlers;
 
+import de.fraunhofer.ipa.ros.glsp.model.RosAstNodeModelSerializer;
 import de.fraunhofer.ipa.ros.plugin.model.PluginBases;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -24,6 +25,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import primitives.AbstractType;
 import primitives.MessagePart;
 import primitives.PrimitivesFactory;
+import ros.ParameterSequence;
+import ros.ParameterArrayType;
 import ros.ActionSpec;
 import ros.Artifact;
 import ros.Extensible;
@@ -517,7 +520,11 @@ public final class RosPackageSetEditor {
             Parameter param = RosFactory.eINSTANCE.createParameter();
             param.setName(nonBlank(RosDslText.unquote(key), uniqueName(existing, "param")));
             ParameterType pt = RosDslText.createParameterType(nonBlank(valType, "String"), val);
-            param.setType(pt != null ? pt : RosDslText.createParameterType("String", val));
+            // Rejected rather than added without the default the caller asked for
+            if (pt == null || (val != null && !val.isBlank() && RosDslText.parameterTypeDefault(pt) == null)) {
+                return false;
+            }
+            param.setType(pt);
             node.getParameter().add(param);
         } else if (is(prop, "parameter") && key != null) {
             for (Parameter p : node.getParameter()) {
@@ -571,21 +578,32 @@ public final class RosPackageSetEditor {
             param.setName(val);
         } else if (is(prop, "type", "ptype")) {
             String keyword = nonBlank(valType, val);
+            // A bare "Array" keeps the element type the parameter has
+            if ("Array".equalsIgnoreCase(keyword.trim()) && param.getType() instanceof ParameterArrayType) {
+                keyword = RosDslText.parameterTypeText(param.getType());
+            }
             ParameterValue oldDefault = RosDslText.parameterTypeDefault(param.getType());
             String oldDefaultText = oldDefault == null ? null
-                    : de.fraunhofer.ipa.ros.glsp.model.RosGModelFactory.formatParameterValue(oldDefault);
+                    : oldDefault instanceof ParameterSequence
+                            ? RosAstNodeModelSerializer.formatDslParameterValue(oldDefault)
+                            : de.fraunhofer.ipa.ros.glsp.model.RosGModelFactory.formatParameterValue(oldDefault);
             ParameterType pt = RosDslText.createParameterType(keyword, oldDefaultText);
+            if (pt == null) {
+                // The old default does not fit the new type
+                pt = RosDslText.createParameterType(keyword, null);
+            }
             if (pt != null) {
                 param.setType(pt);
                 state.markDirty(param, "type");
             }
         } else if (is(prop, "default")) {
-            String keyword = RosDslText.parameterTypeKeyword(param.getType());
+            String keyword = RosDslText.parameterTypeText(param.getType());
             ParameterType pt = RosDslText.createParameterType(keyword.isEmpty() ? "String" : keyword, val);
-            if (pt != null) {
-                param.setType(pt);
-                state.markDirty(param, "type");
+            if (pt == null) {
+                return false;
             }
+            param.setType(pt);
+            state.markDirty(param, "type");
         } else if (is(prop, "namespace", "ns")) {
             param.setNamespace(RosDslText.createNamespace(val, param.getNamespace()));
             state.markDirty(param, "namespace");
