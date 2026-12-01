@@ -25,6 +25,8 @@ Generated ROS 2 code, built and smoke-tested in the official `ros:<distro>` imag
 | Lyrical | [![lyrical](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fipa-esa%2FRosTooling%2Fbadges%2Flyrical.json)](https://github.com/ipa-esa/RosTooling/actions/workflows/distro-matrix.yml) |
 | Rolling (allowed to fail) | [![rolling](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fipa-esa%2FRosTooling%2Fbadges%2Frolling.json)](https://github.com/ipa-esa/RosTooling/actions/workflows/distro-matrix.yml) |
 
+Distributions that are not listed, such as Foxy, are not supported. Generated build files require CMake 3.20 or newer.
+
 Technical Maintainer: [**ipa-nhg**](https://github.com/ipa-nhg/) (**Nadia Hammoudeh Garcia**, **Fraunhofer IPA**) - **nadia.hammoudeh.garcia@ipa.fraunhofer.de**
 
 The **documentation** of the RosTooling is available under [https://ipa320.github.io/RosTooling.github.io/](https://ipa320.github.io/RosTooling.github.io/).
