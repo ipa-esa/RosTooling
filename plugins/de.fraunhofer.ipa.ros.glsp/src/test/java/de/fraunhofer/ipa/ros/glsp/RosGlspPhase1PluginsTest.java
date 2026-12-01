@@ -109,6 +109,66 @@ class RosGlspPhase1PluginsTest {
     }
 
     @Test
+    void pluginsSharingAnInterfaceNameGiveOnePortWithAUniqueId() throws Exception {
+        Files.writeString(tempDir.resolve("std_msgs.ros"), """
+                std_msgs:
+                  msgs:
+                    String
+                      message
+                        string data
+                """);
+        Files.writeString(tempDir.resolve("shared_core.ros2"), """
+                shared_core:
+                  pluginbases:
+                    Leaf:
+                      class: "shared_core::Leaf"
+                      header: "shared_core/leaf.hpp"
+                      loader: pluginlib
+                """);
+        Files.writeString(tempDir.resolve("shared_pkg.ros2"), """
+                shared_pkg:
+                  artifacts:
+                    host_bin:
+                      node: host_node
+                      pluginslots:
+                        leaves:
+                          base: shared_core.Leaf
+                          multiple: true
+                """);
+        Files.writeString(tempDir.resolve("shared_leaves.ros2"), """
+                shared_leaves:
+                  artifacts:
+                    leaf_lib:
+                      plugins:
+                        First:
+                          implements: shared_core.Leaf
+                          publishers:
+                            '/move':
+                              type: "std_msgs/msg/String"
+                        Second:
+                          implements: shared_core.Leaf
+                          publishers:
+                            '/move':
+                              type: "std_msgs/msg/String"
+                """);
+        Path system = tempDir.resolve("shared.rossystem");
+        Files.writeString(system, """
+                shared:
+                  nodes:
+                    host:
+                      from: "shared_pkg.host_node"
+                      slots:
+                        leaves: [shared_leaves.First, shared_leaves.Second]
+                """);
+
+        Session s = open(system, "phase1-shared-port");
+        GModelElement card = findNodesByName(s.state.getRoot(), RosModelTypes.ROS_NODE).get(0);
+        List<GModelElement> ports = findNodesByName(card, RosModelTypes.PORT_PUB);
+        assertEquals(List.of("/move"), ports.stream()
+                .map(port -> String.valueOf(port.getArgs().get("interfaceName"))).toList());
+    }
+
+    @Test
     void nodeLessPluginArtifactOpensEditsAndSerializesCleanly() throws Exception {
         Path rosFile = tempDir.resolve("std_msgs.ros");
         Files.writeString(rosFile, """

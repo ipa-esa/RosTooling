@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Array parameter types in model edits**: adding or editing a parameter keeps the element type and `default:` asked for (`Array[Double]`, or the element type of the default's items) instead of writing `Array [ String ]` without it; a default that does not fit is refused.
 - **Subsystems inside subsystems**: the system diagram shows their nodes.
+- **Plugins sharing an interface name**: the system diagram draws one port when several plugins of a node declare the same interface. Before, the editor showed an empty canvas.
 - **Connection types defined twice**: a connection whose two sides resolve to different definitions of the same `package/Type` is no longer a "different types" error. When the definitions' fields differ, it is a warning that names both files.
 - **`qos:` without `durability`**: a publisher or subscriber whose custom `qos:` block does not set `durability` now gets a warning, because the generated code uses `transient_local`. Generated output is unchanged.
 - **Names with `/`, `~` or `.` in model edits**: a new interface or parameter whose name is not a plain identifier is written quoted (auto-connect, system and package edits), and `interfaces:` is inserted after a node's `slots:`. References such as `drv./arm/cmd` resolve, and an edit reaches an artifact that shares its package's name. A plugin tool whose new text does not parse now fails and returns no text; `setRosTextEdits` reports such errors in `syntaxErrors`.

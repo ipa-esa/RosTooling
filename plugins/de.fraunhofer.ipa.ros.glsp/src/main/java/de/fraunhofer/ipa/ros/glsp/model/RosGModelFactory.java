@@ -245,6 +245,11 @@ public class RosGModelFactory extends EMFGModelFactory {
                 addInheritedHolderPorts(nodeId, resolved, explicitByOrigin, targetPorts, sourcePorts);
             }
         }
+        // Several holders may declare the same interface (two BT leaves using one action): draw one
+        // port, as the client rejects the whole diagram when two elements share an id.
+        Set<String> portIds = new HashSet<>();
+        targetPorts.removeIf(port -> !portIds.add(port.portId));
+        sourcePorts.removeIf(port -> !portIds.add(port.portId));
 
         int activeParams = rosNode.getRosparameters().size();
         int holderParams = isResolvedOrigin ? originNode.getParameter().size() : 0;
