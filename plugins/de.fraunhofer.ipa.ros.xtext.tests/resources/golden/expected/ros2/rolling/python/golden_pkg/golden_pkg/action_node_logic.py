@@ -13,7 +13,6 @@ from typing import Optional, Callable, Any
 from enum import Enum
 # ROS 2 Interfaces imports
 from tf2_msgs.action import LookupTransform
-from tf2_msgs.action import LookupTransform
 
 class ValidationResult:
     """

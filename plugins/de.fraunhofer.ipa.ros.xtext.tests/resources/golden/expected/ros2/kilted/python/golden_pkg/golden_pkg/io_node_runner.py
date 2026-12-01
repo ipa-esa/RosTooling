@@ -91,6 +91,11 @@ class io_nodeNode(io_nodeWrapper):
                 result.reason = validation.reason if len(validation.reason) > 0 else f"Validation failed for parameter '{param.name}'"
                 return result
         
+        if result.successful:
+            for param in parameters:
+                if param.name in ["rate_hz", "max_count", "enabled", "frame_id"]:
+                    self.logic.set_parameter(param.name, param.value)
+                    self.logic.on_parameter_changed(param.name, param.value)
         return result
 
 def main(args=None):

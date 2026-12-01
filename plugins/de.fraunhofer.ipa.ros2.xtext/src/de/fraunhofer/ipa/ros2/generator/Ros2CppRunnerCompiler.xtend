@@ -310,6 +310,15 @@ protected:
                 return result;
             }
         }
+        if (result.successful) {
+            for (const auto & param : parameters) {
+                if («FOR p : node.parameter SEPARATOR ' || '»param.get_name() == "«p.name»"«ENDFOR») {
+                    const auto val = to_parameter_value(param);
+                    algorithm_->set_parameter(param.get_name(), val);
+                    algorithm_->on_parameter_changed(param.get_name(), val);
+                }
+            }
+        }
         return result;        
     }
     «ENDIF»

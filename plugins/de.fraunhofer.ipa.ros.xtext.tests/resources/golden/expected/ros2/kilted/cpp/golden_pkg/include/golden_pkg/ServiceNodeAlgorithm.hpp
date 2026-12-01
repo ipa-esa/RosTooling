@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 #include <optional>
@@ -322,6 +323,7 @@ public:
      * @param value Value of the paramter
      */
     void set_parameter(const std::string & name, const ParameterValue & value) {
+        const std::lock_guard<std::mutex> lock(parameters_mutex_);
         parameters_[name] = value;
     }
 
@@ -333,6 +335,7 @@ public:
      */
     template<typename T>
     T get_param(const std::string & name, const T & default_val) const {
+        const std::lock_guard<std::mutex> lock(parameters_mutex_);
         auto it = parameters_.find(name);
         if (it != parameters_.cend()) {
             if (auto val_ptr = std::get_if<T>(&it->second))
@@ -480,6 +483,8 @@ private:
     ShutdownHandler shutdown_handler_;
     ClockHandler clock_handler_;
     SleepHandler sleep_handler_;
+    // Parameter updates arrive on the executor while the logic may be reading.
+    mutable std::mutex parameters_mutex_;
     std::unordered_map<std::string, ParameterValue> parameters_;
     heartbeatPubFn publish_heartbeat_fn_;
     enable_clientSyncCaller call_enable_client_sync_fn_;

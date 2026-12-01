@@ -398,6 +398,18 @@ class «node.name»Wrapper(Node):
     «ENDIF»
 '''
 
+    /** One import line per interface type, however many interfaces use it. */
+    private def interfaceImports(Node node) {
+        val imports = newLinkedHashSet
+        node.publisher.forEach[imports.add("from " + message.specPackage + ".msg import " + message.specName)]
+        node.subscriber.forEach[imports.add("from " + message.specPackage + ".msg import " + message.specName)]
+        node.serviceserver.forEach[imports.add("from " + service.specPackage + ".srv import " + service.specName)]
+        node.serviceclient.forEach[imports.add("from " + service.specPackage + ".srv import " + service.specName)]
+        node.actionserver.forEach[imports.add("from " + action.specPackage + ".action import " + action.specName)]
+        node.actionclient.forEach[imports.add("from " + action.specPackage + ".action import " + action.specName)]
+        return imports
+    }
+
     def String compileLogicStub(Package pkg, Node node) '''
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -413,23 +425,8 @@ import time
 from typing import Optional, Callable, Any
 from enum import Enum
 # ROS 2 Interfaces imports
-«FOR pub : node.publisher»
-from «pub.message.specPackage».msg import «pub.message.specName»
-«ENDFOR»
-«FOR sub : node.subscriber»
-from «sub.message.specPackage».msg import «sub.message.specName»
-«ENDFOR»
-«FOR srv : node.serviceserver»
-from «srv.service.specPackage».srv import «srv.service.specName»
-«ENDFOR»
-«FOR client : node.serviceclient»
-from «client.service.specPackage».srv import «client.service.specName»
-«ENDFOR»
-«FOR act : node.actionserver»
-from «act.action.specPackage».action import «act.action.specName»
-«ENDFOR»
-«FOR actClient : node.actionclient»
-from «actClient.action.specPackage».action import «actClient.action.specName»
+«FOR line : interfaceImports(node)»
+«line»
 «ENDFOR»
 
 class ValidationResult:
@@ -1049,6 +1046,11 @@ class «node.name»Node(«node.name»Wrapper):
                 result.reason = validation.reason if len(validation.reason) > 0 else f"Validation failed for parameter '{param.name}'"
                 return result
         
+        if result.successful:
+            for param in parameters:
+                if param.name in [«FOR p : node.parameter SEPARATOR ', '»"«p.name»"«ENDFOR»]:
+                    self.logic.set_parameter(param.name, param.value)
+                    self.logic.on_parameter_changed(param.name, param.value)
         return result
     «ENDIF»
 
