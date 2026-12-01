@@ -31,6 +31,7 @@ import org.eclipse.glsp.server.features.core.model.GModelFactory;
 import org.eclipse.glsp.server.features.core.model.RequestModelAction;
 import org.eclipse.glsp.server.features.core.model.SourceModelStorage;
 import org.eclipse.glsp.server.operations.CreateNodeOperation;
+import org.eclipse.glsp.server.operations.DeleteOperation;
 import org.eclipse.glsp.server.operations.Operation;
 import org.eclipse.glsp.server.operations.OperationHandler;
 import org.eclipse.glsp.server.operations.OperationHandlerRegistry;
@@ -133,7 +134,13 @@ class RosGlspPhase1PluginsTest {
                       pluginslots:
                         leaves:
                           base: shared_core.Leaf
+                          parameter: "leaf_plugins"
                           multiple: true
+                    sink_bin:
+                      node: sink_node
+                      subscribers:
+                        '/move':
+                          type: "std_msgs/msg/String"
                 """);
         Files.writeString(tempDir.resolve("shared_leaves.ros2"), """
                 shared_leaves:
@@ -159,13 +166,66 @@ class RosGlspPhase1PluginsTest {
                       from: "shared_pkg.host_node"
                       slots:
                         leaves: [shared_leaves.First, shared_leaves.Second]
+                    sink:
+                      from: "shared_pkg.sink_node"
                 """);
 
         Session s = open(system, "phase1-shared-port");
-        GModelElement card = findNodesByName(s.state.getRoot(), RosModelTypes.ROS_NODE).get(0);
+        s.gModelFactory.createGModel();
+        GModelElement card = findNodesByName(s.state.getRoot(), RosModelTypes.ROS_NODE).stream()
+                .filter(n -> "host".equals(n.getArgs().get("nodeName")))
+                .findFirst().orElseThrow();
         List<GModelElement> ports = findNodesByName(card, RosModelTypes.PORT_PUB);
         assertEquals(List.of("/move"), ports.stream()
                 .map(port -> String.valueOf(port.getArgs().get("interfaceName"))).toList());
+
+        // Auto-connect offers the shared interface once, and writes one connection.
+        SetRosAutoConnectAction proposal = (SetRosAutoConnectAction) s.injector
+                .getInstance(RequestRosAutoConnectActionHandler.class)
+                .execute(new RequestRosAutoConnectAction()).get(0);
+        List<String> ids = proposal.getReceivers().stream()
+                .flatMap(receiver -> receiver.candidates.stream()).map(candidate -> candidate.id).toList();
+        assertEquals(List.of("host::/move->sink::/move"), ids);
+        exec(s, new ApplyRosAutoConnectOperation(ids));
+        String saved = RosAstNodeModelSerializer.computeAndCommit(s.state).newText;
+        assertEquals(1, saved.split("host::/move", -1).length - 1, saved);
+    }
+
+    @Test
+    void removingAPluginKeepsTheOtherPluginsOfItsLibrary() throws Exception {
+        Path pkgFile = tempDir.resolve("two_plugins.ros2");
+        Files.writeString(pkgFile, """
+                two_plugins:
+                  artifacts:
+                    leaf_lib:
+                      plugins:
+                        First:
+                          implements: two_plugins.Leaf
+                        Second:
+                          implements: two_plugins.Leaf
+                    tool_bin:
+                      node: tool_node
+                  pluginbases:
+                    Leaf:
+                      class: "two_plugins::Leaf"
+                      header: "two_plugins/leaf.hpp"
+                      loader: pluginlib
+                """);
+
+        Session s = open(pkgFile, "phase1-remove-plugin");
+        exec(s, new DeleteOperation(List.of("First")));
+        String updated = RosAstNodeModelSerializer.computeAndCommit(s.state).newText;
+        assertFalse(updated.contains("First:"), updated);
+        assertTrue(updated.contains("leaf_lib:"), updated);
+        assertTrue(updated.contains("Second:"), updated);
+
+        // The last plugin takes its library artifact with it.
+        Files.writeString(pkgFile, updated);
+        Session reopened = open(pkgFile, "phase1-remove-plugin-2");
+        exec(reopened, new DeleteOperation(List.of("Second")));
+        String emptied = RosAstNodeModelSerializer.computeAndCommit(reopened.state).newText;
+        assertFalse(emptied.contains("leaf_lib"), emptied);
+        assertTrue(emptied.contains("tool_node"), emptied);
     }
 
     @Test

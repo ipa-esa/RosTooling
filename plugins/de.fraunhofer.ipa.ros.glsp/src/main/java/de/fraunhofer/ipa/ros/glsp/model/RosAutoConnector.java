@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
@@ -568,12 +569,21 @@ public final class RosAutoConnector {
             if (wrapped.contains(it) || it.getName() == null) {
                 continue;
             }
+            // Several holders may declare the same interface (two plugins using one action): one endpoint.
+            if (out.stream().anyMatch(e -> declares(e, rn, portType, it.getName()))) {
+                continue;
+            }
             // Same synthetic id as the diagram's inherited port (RosGModelFactory).
             String portId = nodeId + "__port__" + portType.substring(portType.indexOf(':') + 1) + "__" + it.getName();
             out.add(new Endpoint(rn, portType, it.getName(), it.getName(), it, null,
                     rn.getName() + "::" + it.getName(), rn.getName(), null,
                     isDrawn.test(portId) ? portId : null, isDrawn.test(portId) ? portId : nodeId));
         }
+    }
+
+    private static boolean declares(final Endpoint e, final RosNode node, final String portType,
+            final String originName) {
+        return e.node == node && portType.equals(e.portType) && originName.equals(e.originName);
     }
 
     /**
@@ -632,7 +642,9 @@ public final class RosAutoConnector {
                 }
             }
             for (InterfaceType it : origins) {
-                if (declared.contains(it) || it.getName() == null) {
+                if (declared.contains(it) || it.getName() == null
+                        || Stream.concat(out.stream(), hidden.stream())
+                                .anyMatch(e -> declares(e, rn, portTypeOf(it), it.getName()))) {
                     continue;
                 }
                 hidden.add(new Endpoint(rn, portTypeOf(it), it.getName(), it.getName(), it, null,

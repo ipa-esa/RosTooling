@@ -10,6 +10,8 @@ import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import org.eclipse.emf.common.notify.Adapter;
+import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.xtext.nodemodel.ICompositeNode;
@@ -414,10 +416,10 @@ public final class RosAstNodeModelSerializer {
         collectSlotAttachmentEdits(rosNode, nodeComp, text, edits);
 
         // Check existing RosInterfaces & collect new RosInterfaces. A new interface is only written
-        // when a connection uses it: GLSP creates interfaces solely to connect inherited ports, while
+        // when a connection uses it or an edit asked to list it (keepInterface): GLSP creates interfaces solely to connect inherited ports, while
         // the rossystem scope provider and validator (getAllInterfaces) synthesize interfaces for
         // nodes without an interfaces: block during linking/validation, which must not reach the text.
-        Set<RosInterface> connected = connectedInterfaces(rosNode);
+        Set<RosInterface> connected = interfacesToWrite(rosNode);
         List<RosInterface> newInterfaces = new ArrayList<>();
         ICompositeNode lastExistingIfComp = null;
         for (RosInterface ri : rosNode.getRosinterfaces()) {
@@ -766,8 +768,19 @@ public final class RosAstNodeModelSerializer {
     }
 
     /** Interfaces of {@code rosNode} used as an endpoint by a connection of its system. */
-    private static Set<RosInterface> connectedInterfaces(final RosNode rosNode) {
+    /** Marks an interface an edit listed by name, so it is saved without a connection. */
+    private static final Adapter KEEP = new AdapterImpl();
+
+    public static void keepInterface(final RosInterface ri) {
+        if (ri != null && !ri.eAdapters().contains(KEEP)) {
+            ri.eAdapters().add(KEEP);
+        }
+    }
+
+    /** The interfaces of a node that have to appear in its {@code interfaces:} block. */
+    private static Set<RosInterface> interfacesToWrite(final RosNode rosNode) {
         Set<RosInterface> out = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+        rosNode.getRosinterfaces().stream().filter(ri -> ri.eAdapters().contains(KEEP)).forEach(out::add);
         if (rosNode.eContainer() instanceof system.System sys) {
             for (system.Connection c : sys.getConnections()) {
                 if (c instanceof RosSystemConnection sc) {
@@ -1029,7 +1042,7 @@ public final class RosAstNodeModelSerializer {
             }
         }
         // Interfaces from the text or used by a connection; not ones synthesized by linking/validation.
-        Set<RosInterface> connected = connectedInterfaces(rn);
+        Set<RosInterface> connected = interfacesToWrite(rn);
         List<RosInterface> interfaces = new ArrayList<>();
         for (RosInterface ri : rn.getRosinterfaces()) {
             if (NodeModelUtils.findActualNodeFor(ri) != null || connected.contains(ri)) {

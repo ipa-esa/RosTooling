@@ -43,6 +43,16 @@ public class DeleteRosElementOperationHandler extends EMFOperationHandler<Delete
                             if (target instanceof ros.Node node && node.eContainer() instanceof ros.Artifact art) {
                                 removable = art;
                             }
+                            // A plugin goes alone; a library artifact left without content goes with it.
+                            if (target instanceof ros.Plugin plugin
+                                    && plugin.eContainer() instanceof ros.Artifact art) {
+                                if (art.getNode() == null && art.getPlugins().size() == 1) {
+                                    removable = art;
+                                } else {
+                                    EcoreUtil.remove(plugin);
+                                    return;
+                                }
+                            }
                             if (removable == rosModelState.getSemanticModel()) {
                                 return; // never delete the file's root element
                             }

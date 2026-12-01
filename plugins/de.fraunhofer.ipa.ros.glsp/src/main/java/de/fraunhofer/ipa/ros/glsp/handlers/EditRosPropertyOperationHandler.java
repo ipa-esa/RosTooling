@@ -1,5 +1,6 @@
 package de.fraunhofer.ipa.ros.glsp.handlers;
 
+import de.fraunhofer.ipa.ros.glsp.model.RosAstNodeModelSerializer;
 import de.fraunhofer.ipa.ros.glsp.model.SlotAttachments;
 import com.google.inject.Inject;
 import de.fraunhofer.ipa.ros.glsp.model.RosModelState;
@@ -258,6 +259,11 @@ public class EditRosPropertyOperationHandler extends EMFOperationHandler<EditRos
                 }
             }
             RosElementResolver.getOrCreateInterfaceOnNode(rn, val, key, null);
+        } else if ("exposeInterface".equalsIgnoreCase(prop) && key != null && !key.isEmpty()) {
+            // key = declared name, value = exposed name, valType = kind ("pub", "sub", ...) or null for any.
+            RosInterface listed =
+                    RosElementResolver.getOrCreateInterfaceOnNode(rn, nonNull(val, key), key, valType);
+            RosAstNodeModelSerializer.keepInterface(listed);
         }
     }
 

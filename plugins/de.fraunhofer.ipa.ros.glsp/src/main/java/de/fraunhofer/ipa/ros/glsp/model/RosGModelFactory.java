@@ -1044,7 +1044,9 @@ public class RosGModelFactory extends EMFGModelFactory {
         } else if (val instanceof ParameterSequence seq) {
             List<String> items = new ArrayList<>();
             for (ParameterValue child : seq.getValue()) {
-                items.add(formatParameterValue(child));
+                String item = formatParameterValue(child);
+                // An empty string item stays visible: [""] is not the empty list [].
+                items.add(child instanceof ParameterString && item.isEmpty() ? "\"\"" : item);
             }
             return "[" + String.join(", ", items) + "]";
         } else if (val instanceof ParameterStruct struct) {
