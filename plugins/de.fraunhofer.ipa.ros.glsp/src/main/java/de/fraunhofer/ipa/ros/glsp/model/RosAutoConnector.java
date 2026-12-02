@@ -15,10 +15,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
+import ros.InterfaceHolder;
 import ros.InterfaceType;
 import ros.Node;
+import ros.Plugin;
 import ros.SpecBase;
 import system.Component;
 import system.Connection;
@@ -532,16 +536,30 @@ public final class RosAutoConnector {
                         portId != null ? portId : nodeId));
             }
             Node from = rn.getFrom();
-            if (from == null || from.eIsProxy()) {
-                continue;
+            if (from != null && !from.eIsProxy()) {
+                addInheritedHolder(out, wrapped, rn, nodeId, isDrawn, from);
             }
-            addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_PUB, from.getPublisher());
-            addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_SUB, from.getSubscriber());
-            addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_SS, from.getServiceserver());
-            addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_SC, from.getServiceclient());
-            addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_AS, from.getActionserver());
-            addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_AC, from.getActionclient());
+            for (Plugin pl : SlotAttachments.plugins(rn)) {
+                Plugin resolved = pl;
+                if (resolved != null && resolved.eIsProxy()) {
+                    EObject resObj = EcoreUtil.resolve(resolved, root);
+                    resolved = resObj instanceof Plugin p ? p : null;
+                }
+                if (resolved != null && !resolved.eIsProxy()) {
+                    addInheritedHolder(out, wrapped, rn, nodeId, isDrawn, resolved);
+                }
+            }
         }
+    }
+
+    private static void addInheritedHolder(final List<Endpoint> out, final Set<EObject> wrapped, final RosNode rn,
+            final String nodeId, final Predicate<String> isDrawn, final InterfaceHolder holder) {
+        addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_PUB, holder.getPublisher());
+        addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_SUB, holder.getSubscriber());
+        addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_SS, holder.getServiceserver());
+        addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_SC, holder.getServiceclient());
+        addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_AS, holder.getActionserver());
+        addInherited(out, wrapped, rn, nodeId, isDrawn, RosModelTypes.PORT_AC, holder.getActionclient());
     }
 
     private static void addInherited(final List<Endpoint> out, final Set<EObject> wrapped, final RosNode rn,
@@ -551,12 +569,21 @@ public final class RosAutoConnector {
             if (wrapped.contains(it) || it.getName() == null) {
                 continue;
             }
+            // Several holders may declare the same interface (two plugins using one action): one endpoint.
+            if (out.stream().anyMatch(e -> declares(e, rn, portType, it.getName()))) {
+                continue;
+            }
             // Same synthetic id as the diagram's inherited port (RosGModelFactory).
             String portId = nodeId + "__port__" + portType.substring(portType.indexOf(':') + 1) + "__" + it.getName();
             out.add(new Endpoint(rn, portType, it.getName(), it.getName(), it, null,
                     rn.getName() + "::" + it.getName(), rn.getName(), null,
                     isDrawn.test(portId) ? portId : null, isDrawn.test(portId) ? portId : nodeId));
         }
+    }
+
+    private static boolean declares(final Endpoint e, final RosNode node, final String portType,
+            final String originName) {
+        return e.node == node && portType.equals(e.portType) && originName.equals(e.originName);
     }
 
     /**
@@ -599,25 +626,40 @@ public final class RosAutoConnector {
                         nodeRef + "::" + ri.getName(), nodeRef, topSub, drawn ? portId : null,
                         drawn ? portId : subId));
             }
-            Node from = rn.getFrom();
-            if (from == null || from.eIsProxy()) {
-                continue;
-            }
             List<InterfaceType> origins = new ArrayList<>();
-            origins.addAll(from.getPublisher());
-            origins.addAll(from.getSubscriber());
-            origins.addAll(from.getServiceserver());
-            origins.addAll(from.getServiceclient());
-            origins.addAll(from.getActionserver());
-            origins.addAll(from.getActionclient());
+            Node from = rn.getFrom();
+            if (from != null && !from.eIsProxy()) {
+                collectHolderOrigins(from, origins);
+            }
+            for (Plugin pl : SlotAttachments.plugins(rn)) {
+                Plugin resolved = pl;
+                if (resolved != null && resolved.eIsProxy()) {
+                    EObject resObj = EcoreUtil.resolve(resolved, sys);
+                    resolved = resObj instanceof Plugin p ? p : null;
+                }
+                if (resolved != null && !resolved.eIsProxy()) {
+                    collectHolderOrigins(resolved, origins);
+                }
+            }
             for (InterfaceType it : origins) {
-                if (declared.contains(it) || it.getName() == null) {
+                if (declared.contains(it) || it.getName() == null
+                        || Stream.concat(out.stream(), hidden.stream())
+                                .anyMatch(e -> declares(e, rn, portTypeOf(it), it.getName()))) {
                     continue;
                 }
                 hidden.add(new Endpoint(rn, portTypeOf(it), it.getName(), it.getName(), it, null,
                         nodeRef + "::" + it.getName(), nodeRef, topSub, null, subId));
             }
         }
+    }
+
+    private static void collectHolderOrigins(final InterfaceHolder holder, final List<InterfaceType> out) {
+        out.addAll(holder.getPublisher());
+        out.addAll(holder.getSubscriber());
+        out.addAll(holder.getServiceserver());
+        out.addAll(holder.getServiceclient());
+        out.addAll(holder.getActionserver());
+        out.addAll(holder.getActionclient());
     }
 
     private static String portTypeOf(final InterfaceType it) {

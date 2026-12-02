@@ -16,6 +16,7 @@ import org.eclipse.xtext.parser.*;
 import org.eclipse.xtext.parser.impl.*;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.xtext.parser.antlr.AbstractInternalAntlrParser;
 import org.eclipse.xtext.parser.antlr.XtextTokenStream;
 import org.eclipse.xtext.parser.antlr.XtextTokenStream.HiddenTokens;
@@ -103,42 +104,66 @@ ruleCatkinPackage returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getCatkinPackageAccess().getNameRosNamesParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleRosNames
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.RosNames");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getCatkinPackageAccess().getNameRosNamesParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleRosNames
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.RosNames");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getCatkinPackageAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getCatkinPackageAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getCatkinPackageAccess().getColonKeyword_2());
-		}
-		this_BEGIN_3=RULE_BEGIN
-		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getCatkinPackageAccess().getBEGINTerminalRuleCall_3());
+			newLeafNode(this_BEGIN_4, grammarAccess.getCatkinPackageAccess().getBEGINTerminalRuleCall_2());
 		}
 		(
-			otherlv_4=FromGitRepo
+			otherlv_5=FromGitRepo
 			{
-				newLeafNode(otherlv_4, grammarAccess.getCatkinPackageAccess().getFromGitRepoKeyword_4_0());
+				newLeafNode(otherlv_5, grammarAccess.getCatkinPackageAccess().getFromGitRepoKeyword_3_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getCatkinPackageAccess().getFromGitRepoEStringParserRuleCall_4_1_0());
+						newCompositeNode(grammarAccess.getCatkinPackageAccess().getFromGitRepoEStringParserRuleCall_3_1_0());
 					}
-					lv_fromGitRepo_5_0=ruleEString
+					lv_fromGitRepo_6_0=ruleEString
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
@@ -146,28 +171,28 @@ ruleCatkinPackage returns [EObject current=null]
 						set(
 							$current,
 							"fromGitRepo",
-							lv_fromGitRepo_5_0,
-							"de.fraunhofer.ipa.ros.Basics.EString");
+							lv_fromGitRepo_6_0,
+							"de.fraunhofer.ipa.ros.Ros.EString");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
 		(
-			otherlv_6=Artifacts
+			otherlv_7=Artifacts
 			{
-				newLeafNode(otherlv_6, grammarAccess.getCatkinPackageAccess().getArtifactsKeyword_5_0());
+				newLeafNode(otherlv_7, grammarAccess.getCatkinPackageAccess().getArtifactsKeyword_4_0());
 			}
-			this_BEGIN_7=RULE_BEGIN
+			this_BEGIN_8=RULE_BEGIN
 			{
-				newLeafNode(this_BEGIN_7, grammarAccess.getCatkinPackageAccess().getBEGINTerminalRuleCall_5_1());
+				newLeafNode(this_BEGIN_8, grammarAccess.getCatkinPackageAccess().getBEGINTerminalRuleCall_4_1());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getCatkinPackageAccess().getArtifactArtifactParserRuleCall_5_2_0());
+						newCompositeNode(grammarAccess.getCatkinPackageAccess().getArtifactArtifactParserRuleCall_4_2_0());
 					}
-					lv_artifact_8_0=ruleArtifact
+					lv_artifact_9_0=ruleArtifact
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
@@ -175,32 +200,32 @@ ruleCatkinPackage returns [EObject current=null]
 						add(
 							$current,
 							"artifact",
-							lv_artifact_8_0,
+							lv_artifact_9_0,
 							"de.fraunhofer.ipa.ros.Ros.Artifact");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)*
-			this_END_9=RULE_END
+			this_END_10=RULE_END
 			{
-				newLeafNode(this_END_9, grammarAccess.getCatkinPackageAccess().getENDTerminalRuleCall_5_3());
+				newLeafNode(this_END_10, grammarAccess.getCatkinPackageAccess().getENDTerminalRuleCall_4_3());
 			}
 		)?
 		(
-			otherlv_10=Dependencies
+			otherlv_11=Dependencies
 			{
-				newLeafNode(otherlv_10, grammarAccess.getCatkinPackageAccess().getDependenciesKeyword_6_0());
+				newLeafNode(otherlv_11, grammarAccess.getCatkinPackageAccess().getDependenciesKeyword_5_0());
 			}
-			otherlv_11=LeftSquareBracket
+			otherlv_12=LeftSquareBracket
 			{
-				newLeafNode(otherlv_11, grammarAccess.getCatkinPackageAccess().getLeftSquareBracketKeyword_6_1());
+				newLeafNode(otherlv_12, grammarAccess.getCatkinPackageAccess().getLeftSquareBracketKeyword_5_1());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getCatkinPackageAccess().getDependencyDependencyParserRuleCall_6_2_0());
+						newCompositeNode(grammarAccess.getCatkinPackageAccess().getDependencyDependencyParserRuleCall_5_2_0());
 					}
-					lv_dependency_12_0=ruleDependency
+					lv_dependency_13_0=ruleDependency
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
@@ -208,23 +233,23 @@ ruleCatkinPackage returns [EObject current=null]
 						add(
 							$current,
 							"dependency",
-							lv_dependency_12_0,
+							lv_dependency_13_0,
 							"de.fraunhofer.ipa.ros.Ros.Dependency");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 			(
-				otherlv_13=Comma
+				otherlv_14=Comma
 				{
-					newLeafNode(otherlv_13, grammarAccess.getCatkinPackageAccess().getCommaKeyword_6_3_0());
+					newLeafNode(otherlv_14, grammarAccess.getCatkinPackageAccess().getCommaKeyword_5_3_0());
 				}
 				(
 					(
 						{
-							newCompositeNode(grammarAccess.getCatkinPackageAccess().getDependencyDependencyParserRuleCall_6_3_1_0());
+							newCompositeNode(grammarAccess.getCatkinPackageAccess().getDependencyDependencyParserRuleCall_5_3_1_0());
 						}
-						lv_dependency_14_0=ruleDependency
+						lv_dependency_15_0=ruleDependency
 						{
 							if ($current==null) {
 								$current = createModelElementForParent(grammarAccess.getCatkinPackageRule());
@@ -232,21 +257,21 @@ ruleCatkinPackage returns [EObject current=null]
 							add(
 								$current,
 								"dependency",
-								lv_dependency_14_0,
+								lv_dependency_15_0,
 								"de.fraunhofer.ipa.ros.Ros.Dependency");
 							afterParserOrEnumRuleCall();
 						}
 					)
 				)
 			)*
-			otherlv_15=RightSquareBracket
+			otherlv_16=RightSquareBracket
 			{
-				newLeafNode(otherlv_15, grammarAccess.getCatkinPackageAccess().getRightSquareBracketKeyword_6_4());
+				newLeafNode(otherlv_16, grammarAccess.getCatkinPackageAccess().getRightSquareBracketKeyword_5_4());
 			}
 		)?
-		this_END_16=RULE_END
+		this_END_17=RULE_END
 		{
-			newLeafNode(this_END_16, grammarAccess.getCatkinPackageAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_17, grammarAccess.getCatkinPackageAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -276,42 +301,66 @@ rulePackage_Impl returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPackage_ImplAccess().getNameRosNamesParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleRosNames
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.RosNames");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getPackage_ImplAccess().getNameRosNamesParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleRosNames
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.RosNames");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getPackage_ImplAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getPackage_ImplAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getPackage_ImplAccess().getColonKeyword_2());
-		}
-		this_BEGIN_3=RULE_BEGIN
-		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_3());
+			newLeafNode(this_BEGIN_4, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_2());
 		}
 		(
-			otherlv_4=FromGitRepo
+			otherlv_5=FromGitRepo
 			{
-				newLeafNode(otherlv_4, grammarAccess.getPackage_ImplAccess().getFromGitRepoKeyword_4_0());
+				newLeafNode(otherlv_5, grammarAccess.getPackage_ImplAccess().getFromGitRepoKeyword_3_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getPackage_ImplAccess().getFromGitRepoEStringParserRuleCall_4_1_0());
+						newCompositeNode(grammarAccess.getPackage_ImplAccess().getFromGitRepoEStringParserRuleCall_3_1_0());
 					}
-					lv_fromGitRepo_5_0=ruleEString
+					lv_fromGitRepo_6_0=ruleEString
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
@@ -319,28 +368,28 @@ rulePackage_Impl returns [EObject current=null]
 						set(
 							$current,
 							"fromGitRepo",
-							lv_fromGitRepo_5_0,
-							"de.fraunhofer.ipa.ros.Basics.EString");
+							lv_fromGitRepo_6_0,
+							"de.fraunhofer.ipa.ros.Ros.EString");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
 		(
-			otherlv_6=Dependencies
+			otherlv_7=Dependencies
 			{
-				newLeafNode(otherlv_6, grammarAccess.getPackage_ImplAccess().getDependenciesKeyword_5_0());
+				newLeafNode(otherlv_7, grammarAccess.getPackage_ImplAccess().getDependenciesKeyword_4_0());
 			}
-			otherlv_7=LeftSquareBracket
+			otherlv_8=LeftSquareBracket
 			{
-				newLeafNode(otherlv_7, grammarAccess.getPackage_ImplAccess().getLeftSquareBracketKeyword_5_1());
+				newLeafNode(otherlv_8, grammarAccess.getPackage_ImplAccess().getLeftSquareBracketKeyword_4_1());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getPackage_ImplAccess().getDependencyDependencyParserRuleCall_5_2_0());
+						newCompositeNode(grammarAccess.getPackage_ImplAccess().getDependencyDependencyParserRuleCall_4_2_0());
 					}
-					lv_dependency_8_0=ruleDependency
+					lv_dependency_9_0=ruleDependency
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
@@ -348,23 +397,23 @@ rulePackage_Impl returns [EObject current=null]
 						add(
 							$current,
 							"dependency",
-							lv_dependency_8_0,
+							lv_dependency_9_0,
 							"de.fraunhofer.ipa.ros.Ros.Dependency");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 			(
-				otherlv_9=Comma
+				otherlv_10=Comma
 				{
-					newLeafNode(otherlv_9, grammarAccess.getPackage_ImplAccess().getCommaKeyword_5_3_0());
+					newLeafNode(otherlv_10, grammarAccess.getPackage_ImplAccess().getCommaKeyword_4_3_0());
 				}
 				(
 					(
 						{
-							newCompositeNode(grammarAccess.getPackage_ImplAccess().getDependencyDependencyParserRuleCall_5_3_1_0());
+							newCompositeNode(grammarAccess.getPackage_ImplAccess().getDependencyDependencyParserRuleCall_4_3_1_0());
 						}
-						lv_dependency_10_0=ruleDependency
+						lv_dependency_11_0=ruleDependency
 						{
 							if ($current==null) {
 								$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
@@ -372,34 +421,34 @@ rulePackage_Impl returns [EObject current=null]
 							add(
 								$current,
 								"dependency",
-								lv_dependency_10_0,
+								lv_dependency_11_0,
 								"de.fraunhofer.ipa.ros.Ros.Dependency");
 							afterParserOrEnumRuleCall();
 						}
 					)
 				)
 			)*
-			otherlv_11=RightSquareBracket
+			otherlv_12=RightSquareBracket
 			{
-				newLeafNode(otherlv_11, grammarAccess.getPackage_ImplAccess().getRightSquareBracketKeyword_5_4());
+				newLeafNode(otherlv_12, grammarAccess.getPackage_ImplAccess().getRightSquareBracketKeyword_4_4());
 			}
 		)?
 		(
 			(
-				otherlv_12=Msgs
+				otherlv_13=Msgs
 				{
-					newLeafNode(otherlv_12, grammarAccess.getPackage_ImplAccess().getMsgsKeyword_6_0_0());
+					newLeafNode(otherlv_13, grammarAccess.getPackage_ImplAccess().getMsgsKeyword_5_0_0());
 				}
-				this_BEGIN_13=RULE_BEGIN
+				this_BEGIN_14=RULE_BEGIN
 				{
-					newLeafNode(this_BEGIN_13, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_6_0_1());
+					newLeafNode(this_BEGIN_14, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_5_0_1());
 				}
 				(
 					(
 						{
-							newCompositeNode(grammarAccess.getPackage_ImplAccess().getSpecTopicSpecParserRuleCall_6_0_2_0());
+							newCompositeNode(grammarAccess.getPackage_ImplAccess().getSpecTopicSpecParserRuleCall_5_0_2_0());
 						}
-						lv_spec_14_0=ruleTopicSpec
+						lv_spec_15_0=ruleTopicSpec
 						{
 							if ($current==null) {
 								$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
@@ -407,33 +456,33 @@ rulePackage_Impl returns [EObject current=null]
 							add(
 								$current,
 								"spec",
-								lv_spec_14_0,
+								lv_spec_15_0,
 								"de.fraunhofer.ipa.ros.Ros.TopicSpec");
 							afterParserOrEnumRuleCall();
 						}
 					)
 				)*
-				this_END_15=RULE_END
+				this_END_16=RULE_END
 				{
-					newLeafNode(this_END_15, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_6_0_3());
+					newLeafNode(this_END_16, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_5_0_3());
 				}
 			)
 			    |
 			(
-				otherlv_16=Srvs
+				otherlv_17=Srvs
 				{
-					newLeafNode(otherlv_16, grammarAccess.getPackage_ImplAccess().getSrvsKeyword_6_1_0());
+					newLeafNode(otherlv_17, grammarAccess.getPackage_ImplAccess().getSrvsKeyword_5_1_0());
 				}
-				this_BEGIN_17=RULE_BEGIN
+				this_BEGIN_18=RULE_BEGIN
 				{
-					newLeafNode(this_BEGIN_17, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_6_1_1());
+					newLeafNode(this_BEGIN_18, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_5_1_1());
 				}
 				(
 					(
 						{
-							newCompositeNode(grammarAccess.getPackage_ImplAccess().getSpecServiceSpecParserRuleCall_6_1_2_0());
+							newCompositeNode(grammarAccess.getPackage_ImplAccess().getSpecServiceSpecParserRuleCall_5_1_2_0());
 						}
-						lv_spec_18_0=ruleServiceSpec
+						lv_spec_19_0=ruleServiceSpec
 						{
 							if ($current==null) {
 								$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
@@ -441,33 +490,33 @@ rulePackage_Impl returns [EObject current=null]
 							add(
 								$current,
 								"spec",
-								lv_spec_18_0,
+								lv_spec_19_0,
 								"de.fraunhofer.ipa.ros.Ros.ServiceSpec");
 							afterParserOrEnumRuleCall();
 						}
 					)
 				)*
-				this_END_19=RULE_END
+				this_END_20=RULE_END
 				{
-					newLeafNode(this_END_19, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_6_1_3());
+					newLeafNode(this_END_20, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_5_1_3());
 				}
 			)
 			    |
 			(
-				otherlv_20=Actions
+				otherlv_21=Actions
 				{
-					newLeafNode(otherlv_20, grammarAccess.getPackage_ImplAccess().getActionsKeyword_6_2_0());
+					newLeafNode(otherlv_21, grammarAccess.getPackage_ImplAccess().getActionsKeyword_5_2_0());
 				}
-				this_BEGIN_21=RULE_BEGIN
+				this_BEGIN_22=RULE_BEGIN
 				{
-					newLeafNode(this_BEGIN_21, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_6_2_1());
+					newLeafNode(this_BEGIN_22, grammarAccess.getPackage_ImplAccess().getBEGINTerminalRuleCall_5_2_1());
 				}
 				(
 					(
 						{
-							newCompositeNode(grammarAccess.getPackage_ImplAccess().getSpecActionSpecParserRuleCall_6_2_2_0());
+							newCompositeNode(grammarAccess.getPackage_ImplAccess().getSpecActionSpecParserRuleCall_5_2_2_0());
 						}
-						lv_spec_22_0=ruleActionSpec
+						lv_spec_23_0=ruleActionSpec
 						{
 							if ($current==null) {
 								$current = createModelElementForParent(grammarAccess.getPackage_ImplRule());
@@ -475,21 +524,21 @@ rulePackage_Impl returns [EObject current=null]
 							add(
 								$current,
 								"spec",
-								lv_spec_22_0,
+								lv_spec_23_0,
 								"de.fraunhofer.ipa.ros.Ros.ActionSpec");
 							afterParserOrEnumRuleCall();
 						}
 					)
 				)*
-				this_END_23=RULE_END
+				this_END_24=RULE_END
 				{
-					newLeafNode(this_END_23, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_6_2_3());
+					newLeafNode(this_END_24, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_5_2_3());
 				}
 			)
 		)*
-		this_END_24=RULE_END
+		this_END_25=RULE_END
 		{
-			newLeafNode(this_END_24, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_25, grammarAccess.getPackage_ImplAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -532,7 +581,7 @@ ruleTopicSpec returns [EObject current=null]
 							$current,
 							"name",
 							lv_name_1_1,
-							"de.fraunhofer.ipa.ros.Basics.EString");
+							"de.fraunhofer.ipa.ros.Ros.EString");
 						afterParserOrEnumRuleCall();
 					}
 					    |
@@ -641,7 +690,7 @@ ruleServiceSpec returns [EObject current=null]
 						$current,
 						"name",
 						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
+						"de.fraunhofer.ipa.ros.Ros.EString");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -760,7 +809,7 @@ ruleActionSpec returns [EObject current=null]
 						$current,
 						"name",
 						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
+						"de.fraunhofer.ipa.ros.Ros.EString");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -945,53 +994,113 @@ ruleArtifact returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getArtifactAccess().getNameRosNamesParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleRosNames
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getArtifactRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.RosNames");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getArtifactAccess().getNameRosNamesParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleRosNames
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getArtifactRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.RosNames");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getArtifactAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getArtifactAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getArtifactRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getArtifactAccess().getColonKeyword_2());
-		}
-		this_BEGIN_3=RULE_BEGIN
-		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getArtifactAccess().getBEGINTerminalRuleCall_3());
+			newLeafNode(this_BEGIN_4, grammarAccess.getArtifactAccess().getBEGINTerminalRuleCall_2());
 		}
 		(
 			(
-				{
-					newCompositeNode(grammarAccess.getArtifactAccess().getNodeNodeParserRuleCall_4_0());
-				}
-				lv_node_4_0=ruleNode
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getArtifactRule());
+				(
+					{
+						newCompositeNode(grammarAccess.getArtifactAccess().getNodeNodeParserRuleCall_3_0_0());
 					}
-					set(
-						$current,
-						"node",
-						lv_node_4_0,
-						"de.fraunhofer.ipa.ros.Ros.Node");
-					afterParserOrEnumRuleCall();
+					lv_node_5_0=ruleNode
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getArtifactRule());
+						}
+						set(
+							$current,
+							"node",
+							lv_node_5_0,
+							"de.fraunhofer.ipa.ros.Ros.Node");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+			    |
+			(
+				otherlv_6=Plugins
+				{
+					newLeafNode(otherlv_6, grammarAccess.getArtifactAccess().getPluginsKeyword_3_1_0());
+				}
+				this_BEGIN_7=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_7, grammarAccess.getArtifactAccess().getBEGINTerminalRuleCall_3_1_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getArtifactAccess().getPluginsPluginParserRuleCall_3_1_2_0());
+						}
+						lv_plugins_8_0=rulePlugin
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getArtifactRule());
+							}
+							add(
+								$current,
+								"plugins",
+								lv_plugins_8_0,
+								"de.fraunhofer.ipa.ros.Ros.Plugin");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_9=RULE_END
+				{
+					newLeafNode(this_END_9, grammarAccess.getArtifactAccess().getENDTerminalRuleCall_3_1_3());
 				}
 			)
 		)?
-		this_END_5=RULE_END
+		this_END_10=RULE_END
 		{
-			newLeafNode(this_END_5, grammarAccess.getArtifactAccess().getENDTerminalRuleCall_5());
+			newLeafNode(this_END_10, grammarAccess.getArtifactAccess().getENDTerminalRuleCall_4());
 		}
 	)
 ;
@@ -1030,7 +1139,7 @@ ruleNode returns [EObject current=null]
 						$current,
 						"name",
 						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.RosNames");
+						"de.fraunhofer.ipa.ros.Ros.RosNames");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -1273,7 +1382,1326 @@ ruleNode returns [EObject current=null]
 					newLeafNode(this_END_29, grammarAccess.getNodeAccess().getENDTerminalRuleCall_2_6_3());
 				}
 			)
+			    |
+			(
+				otherlv_30=Pluginslots
+				{
+					newLeafNode(otherlv_30, grammarAccess.getNodeAccess().getPluginslotsKeyword_2_7_0());
+				}
+				this_BEGIN_31=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_31, grammarAccess.getNodeAccess().getBEGINTerminalRuleCall_2_7_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getNodeAccess().getPluginSlotsPluginSlotParserRuleCall_2_7_2_0());
+						}
+						lv_pluginSlots_32_0=rulePluginSlot
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getNodeRule());
+							}
+							add(
+								$current,
+								"pluginSlots",
+								lv_pluginSlots_32_0,
+								"de.fraunhofer.ipa.ros.Ros.PluginSlot");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_33=RULE_END
+				{
+					newLeafNode(this_END_33, grammarAccess.getNodeAccess().getENDTerminalRuleCall_2_7_3());
+				}
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getNodeAccess().getExtensionsExtensionBlockParserRuleCall_2_8_0());
+					}
+					lv_extensions_34_0=ruleExtensionBlock
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getNodeRule());
+						}
+						add(
+							$current,
+							"extensions",
+							lv_extensions_34_0,
+							"de.fraunhofer.ipa.ros.Basics.ExtensionBlock");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)*
+	)
+;
+
+// Entry rule entryRulePlugin
+entryRulePlugin returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getPluginRule()); }
+	iv_rulePlugin=rulePlugin
+	{ $current=$iv_rulePlugin.current; }
+	EOF;
+
+// Rule Plugin
+rulePlugin returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getPluginAccess().getPluginAction_0(),
+					$current);
+			}
+		)
+		(
+			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getNameRosNamesParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleRosNames
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.RosNames");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
+				{
+					newLeafNode(otherlv_2, grammarAccess.getPluginAccess().getColonKeyword_1_0_1());
+				}
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getPluginAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getPluginRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+		)
+		this_BEGIN_4=RULE_BEGIN
+		{
+			newLeafNode(this_BEGIN_4, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_2());
+		}
+		otherlv_5=Implements
+		{
+			newLeafNode(otherlv_5, grammarAccess.getPluginAccess().getImplementsKeyword_3());
+		}
+		(
+			(
+				{
+					if ($current==null) {
+						$current = createModelElement(grammarAccess.getPluginRule());
+					}
+				}
+				{
+					newCompositeNode(grammarAccess.getPluginAccess().getImplementsPluginBaseCrossReference_4_0());
+				}
+				ruleQualifiedRef
+				{
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+		(
+			(
+				otherlv_7=Publishers
+				{
+					newLeafNode(otherlv_7, grammarAccess.getPluginAccess().getPublishersKeyword_5_0_0());
+				}
+				this_BEGIN_8=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_8, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_0_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getPublisherPublisherParserRuleCall_5_0_2_0());
+						}
+						lv_publisher_9_0=rulePublisher
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"publisher",
+								lv_publisher_9_0,
+								"de.fraunhofer.ipa.ros.Ros.Publisher");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_10=RULE_END
+				{
+					newLeafNode(this_END_10, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_0_3());
+				}
+			)
+			    |
+			(
+				otherlv_11=Subscribers
+				{
+					newLeafNode(otherlv_11, grammarAccess.getPluginAccess().getSubscribersKeyword_5_1_0());
+				}
+				this_BEGIN_12=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_12, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_1_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getSubscriberSubscriberParserRuleCall_5_1_2_0());
+						}
+						lv_subscriber_13_0=ruleSubscriber
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"subscriber",
+								lv_subscriber_13_0,
+								"de.fraunhofer.ipa.ros.Ros.Subscriber");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_14=RULE_END
+				{
+					newLeafNode(this_END_14, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_1_3());
+				}
+			)
+			    |
+			(
+				otherlv_15=Serviceservers
+				{
+					newLeafNode(otherlv_15, grammarAccess.getPluginAccess().getServiceserversKeyword_5_2_0());
+				}
+				this_BEGIN_16=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_16, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_2_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getServiceserverServiceServerParserRuleCall_5_2_2_0());
+						}
+						lv_serviceserver_17_0=ruleServiceServer
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"serviceserver",
+								lv_serviceserver_17_0,
+								"de.fraunhofer.ipa.ros.Ros.ServiceServer");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_18=RULE_END
+				{
+					newLeafNode(this_END_18, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_2_3());
+				}
+			)
+			    |
+			(
+				otherlv_19=Serviceclients
+				{
+					newLeafNode(otherlv_19, grammarAccess.getPluginAccess().getServiceclientsKeyword_5_3_0());
+				}
+				this_BEGIN_20=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_20, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_3_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getServiceclientServiceClientParserRuleCall_5_3_2_0());
+						}
+						lv_serviceclient_21_0=ruleServiceClient
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"serviceclient",
+								lv_serviceclient_21_0,
+								"de.fraunhofer.ipa.ros.Ros.ServiceClient");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_22=RULE_END
+				{
+					newLeafNode(this_END_22, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_3_3());
+				}
+			)
+			    |
+			(
+				otherlv_23=Actionservers
+				{
+					newLeafNode(otherlv_23, grammarAccess.getPluginAccess().getActionserversKeyword_5_4_0());
+				}
+				this_BEGIN_24=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_24, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_4_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getActionserverActionServerParserRuleCall_5_4_2_0());
+						}
+						lv_actionserver_25_0=ruleActionServer
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"actionserver",
+								lv_actionserver_25_0,
+								"de.fraunhofer.ipa.ros.Ros.ActionServer");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_26=RULE_END
+				{
+					newLeafNode(this_END_26, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_4_3());
+				}
+			)
+			    |
+			(
+				otherlv_27=Actionclients
+				{
+					newLeafNode(otherlv_27, grammarAccess.getPluginAccess().getActionclientsKeyword_5_5_0());
+				}
+				this_BEGIN_28=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_28, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_5_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getActionclientActionClientParserRuleCall_5_5_2_0());
+						}
+						lv_actionclient_29_0=ruleActionClient
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"actionclient",
+								lv_actionclient_29_0,
+								"de.fraunhofer.ipa.ros.Ros.ActionClient");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_30=RULE_END
+				{
+					newLeafNode(this_END_30, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_5_3());
+				}
+			)
+			    |
+			(
+				otherlv_31=Parameters
+				{
+					newLeafNode(otherlv_31, grammarAccess.getPluginAccess().getParametersKeyword_5_6_0());
+				}
+				this_BEGIN_32=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_32, grammarAccess.getPluginAccess().getBEGINTerminalRuleCall_5_6_1());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginAccess().getParameterParameterParserRuleCall_5_6_2_0());
+						}
+						lv_parameter_33_0=ruleParameter
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginRule());
+							}
+							add(
+								$current,
+								"parameter",
+								lv_parameter_33_0,
+								"de.fraunhofer.ipa.ros.Basics.Parameter");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)*
+				this_END_34=RULE_END
+				{
+					newLeafNode(this_END_34, grammarAccess.getPluginAccess().getENDTerminalRuleCall_5_6_3());
+				}
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getPluginAccess().getExtensionsExtensionBlockParserRuleCall_5_7_0());
+					}
+					lv_extensions_35_0=ruleExtensionBlock
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getPluginRule());
+						}
+						add(
+							$current,
+							"extensions",
+							lv_extensions_35_0,
+							"de.fraunhofer.ipa.ros.Basics.ExtensionBlock");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+		)*
+		this_END_36=RULE_END
+		{
+			newLeafNode(this_END_36, grammarAccess.getPluginAccess().getENDTerminalRuleCall_6());
+		}
+	)
+;
+
+// Entry rule entryRulePluginSlot
+entryRulePluginSlot returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getPluginSlotRule()); }
+	iv_rulePluginSlot=rulePluginSlot
+	{ $current=$iv_rulePluginSlot.current; }
+	EOF;
+
+// Rule PluginSlot
+rulePluginSlot returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getPluginSlotAccess().getPluginSlotAction_0(),
+					$current);
+			}
+		)
+		(
+			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginSlotAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
+				{
+					newLeafNode(otherlv_2, grammarAccess.getPluginSlotAccess().getColonKeyword_1_0_1());
+				}
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getPluginSlotAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+		)
+		(
+			(
+				this_BEGIN_4=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_4, grammarAccess.getPluginSlotAccess().getBEGINTerminalRuleCall_2_0_0());
+				}
+				(
+					(
+						{ 
+						  getUnorderedGroupHelper().enter(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+						}
+						(
+							(
+					(
+						{getUnorderedGroupHelper().canSelect(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 0)}?=>(
+							{
+								getUnorderedGroupHelper().select(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 0);
+							}
+										({true}?=>(otherlv_6=Base
+										{
+											newLeafNode(otherlv_6, grammarAccess.getPluginSlotAccess().getBaseKeyword_2_0_1_0_0());
+										}
+										(
+											(
+												{
+													if ($current==null) {
+														$current = createModelElement(grammarAccess.getPluginSlotRule());
+													}
+												}
+												{
+													newCompositeNode(grammarAccess.getPluginSlotAccess().getBasePluginBaseCrossReference_2_0_1_0_1_0());
+												}
+												ruleQualifiedRef
+												{
+													afterParserOrEnumRuleCall();
+												}
+											)
+										)
+										))
+							{ 
+								getUnorderedGroupHelper().returnFromSelection(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+							}
+						)
+					)|
+					(
+						{getUnorderedGroupHelper().canSelect(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 1)}?=>(
+							{
+								getUnorderedGroupHelper().select(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 1);
+							}
+										({true}?=>(otherlv_8=Parameter
+										{
+											newLeafNode(otherlv_8, grammarAccess.getPluginSlotAccess().getParameterKeyword_2_0_1_1_0());
+										}
+										(
+											(
+												{
+													newCompositeNode(grammarAccess.getPluginSlotAccess().getParameterEStringParserRuleCall_2_0_1_1_1_0());
+												}
+												lv_parameter_9_0=ruleEString
+												{
+													if ($current==null) {
+														$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+													}
+													set(
+														$current,
+														"parameter",
+														lv_parameter_9_0,
+														"de.fraunhofer.ipa.ros.Ros.EString");
+													afterParserOrEnumRuleCall();
+												}
+											)
+										)
+										))
+							{ 
+								getUnorderedGroupHelper().returnFromSelection(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+							}
+						)
+					)|
+					(
+						{getUnorderedGroupHelper().canSelect(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 2)}?=>(
+							{
+								getUnorderedGroupHelper().select(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 2);
+							}
+										({true}?=>(otherlv_10=Format
+										{
+											newLeafNode(otherlv_10, grammarAccess.getPluginSlotAccess().getFormatKeyword_2_0_1_2_0());
+										}
+										(
+											(
+												{
+													newCompositeNode(grammarAccess.getPluginSlotAccess().getValueFormatPluginSlotValueFormatEnumRuleCall_2_0_1_2_1_0());
+												}
+												lv_valueFormat_11_0=rulePluginSlotValueFormat
+												{
+													if ($current==null) {
+														$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+													}
+													set(
+														$current,
+														"valueFormat",
+														lv_valueFormat_11_0,
+														"de.fraunhofer.ipa.ros.Ros.PluginSlotValueFormat");
+													afterParserOrEnumRuleCall();
+												}
+											)
+										)
+										))
+							{ 
+								getUnorderedGroupHelper().returnFromSelection(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+							}
+						)
+					)|
+					(
+						{getUnorderedGroupHelper().canSelect(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 3)}?=>(
+							{
+								getUnorderedGroupHelper().select(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 3);
+							}
+										({true}?=>(otherlv_12=Multiple
+										{
+											newLeafNode(otherlv_12, grammarAccess.getPluginSlotAccess().getMultipleKeyword_2_0_1_3_0());
+										}
+										(
+											(
+												{
+													newCompositeNode(grammarAccess.getPluginSlotAccess().getMultipleBoolean0ParserRuleCall_2_0_1_3_1_0());
+												}
+												lv_multiple_13_0=ruleboolean0
+												{
+													if ($current==null) {
+														$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+													}
+													set(
+														$current,
+														"multiple",
+														lv_multiple_13_0,
+														"de.fraunhofer.ipa.ros.Basics.boolean0");
+													afterParserOrEnumRuleCall();
+												}
+											)
+										)
+										))
+							{ 
+								getUnorderedGroupHelper().returnFromSelection(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+							}
+						)
+					)|
+					(
+						{getUnorderedGroupHelper().canSelect(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 4)}?=>(
+							{
+								getUnorderedGroupHelper().select(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1(), 4);
+							}
+										({true}?=>(otherlv_14=Default
+										{
+											newLeafNode(otherlv_14, grammarAccess.getPluginSlotAccess().getDefaultKeyword_2_0_1_4_0());
+										}
+										(
+											(
+												{
+													if ($current==null) {
+														$current = createModelElement(grammarAccess.getPluginSlotRule());
+													}
+												}
+												{
+													newCompositeNode(grammarAccess.getPluginSlotAccess().getDefaultPluginPluginCrossReference_2_0_1_4_1_0());
+												}
+												ruleQualifiedRef
+												{
+													afterParserOrEnumRuleCall();
+												}
+											)
+										)
+										))
+							{ 
+								getUnorderedGroupHelper().returnFromSelection(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+							}
+						)
+					)
+							)+
+							{getUnorderedGroupHelper().canLeave(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1())}?
+						)
+					)
+						{ 
+						  getUnorderedGroupHelper().leave(grammarAccess.getPluginSlotAccess().getUnorderedGroup_2_0_1());
+						}
+				)
+				this_END_16=RULE_END
+				{
+					newLeafNode(this_END_16, grammarAccess.getPluginSlotAccess().getENDTerminalRuleCall_2_0_2());
+				}
+			)
+			    |
+			(
+				otherlv_17=LeftCurlyBracket
+				{
+					newLeafNode(otherlv_17, grammarAccess.getPluginSlotAccess().getLeftCurlyBracketKeyword_2_1_0());
+				}
+				otherlv_18=Base
+				{
+					newLeafNode(otherlv_18, grammarAccess.getPluginSlotAccess().getBaseKeyword_2_1_1());
+				}
+				(
+					(
+						{
+							if ($current==null) {
+								$current = createModelElement(grammarAccess.getPluginSlotRule());
+							}
+						}
+						{
+							newCompositeNode(grammarAccess.getPluginSlotAccess().getBasePluginBaseCrossReference_2_1_2_0());
+						}
+						ruleQualifiedRef
+						{
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				(
+					otherlv_20=Comma
+					{
+						newLeafNode(otherlv_20, grammarAccess.getPluginSlotAccess().getCommaKeyword_2_1_3());
+					}
+				)?
+				otherlv_21=Parameter
+				{
+					newLeafNode(otherlv_21, grammarAccess.getPluginSlotAccess().getParameterKeyword_2_1_4());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPluginSlotAccess().getParameterEStringParserRuleCall_2_1_5_0());
+						}
+						lv_parameter_22_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+							}
+							set(
+								$current,
+								"parameter",
+								lv_parameter_22_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				(
+					(
+						otherlv_23=Comma
+						{
+							newLeafNode(otherlv_23, grammarAccess.getPluginSlotAccess().getCommaKeyword_2_1_6_0());
+						}
+					)?
+					otherlv_24=Format
+					{
+						newLeafNode(otherlv_24, grammarAccess.getPluginSlotAccess().getFormatKeyword_2_1_6_1());
+					}
+					(
+						(
+							{
+								newCompositeNode(grammarAccess.getPluginSlotAccess().getValueFormatPluginSlotValueFormatEnumRuleCall_2_1_6_2_0());
+							}
+							lv_valueFormat_25_0=rulePluginSlotValueFormat
+							{
+								if ($current==null) {
+									$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+								}
+								set(
+									$current,
+									"valueFormat",
+									lv_valueFormat_25_0,
+									"de.fraunhofer.ipa.ros.Ros.PluginSlotValueFormat");
+								afterParserOrEnumRuleCall();
+							}
+						)
+					)
+				)?
+				(
+					(
+						otherlv_26=Comma
+						{
+							newLeafNode(otherlv_26, grammarAccess.getPluginSlotAccess().getCommaKeyword_2_1_7_0());
+						}
+					)?
+					otherlv_27=Multiple
+					{
+						newLeafNode(otherlv_27, grammarAccess.getPluginSlotAccess().getMultipleKeyword_2_1_7_1());
+					}
+					(
+						(
+							{
+								newCompositeNode(grammarAccess.getPluginSlotAccess().getMultipleBoolean0ParserRuleCall_2_1_7_2_0());
+							}
+							lv_multiple_28_0=ruleboolean0
+							{
+								if ($current==null) {
+									$current = createModelElementForParent(grammarAccess.getPluginSlotRule());
+								}
+								set(
+									$current,
+									"multiple",
+									lv_multiple_28_0,
+									"de.fraunhofer.ipa.ros.Basics.boolean0");
+								afterParserOrEnumRuleCall();
+							}
+						)
+					)
+				)?
+				(
+					(
+						otherlv_29=Comma
+						{
+							newLeafNode(otherlv_29, grammarAccess.getPluginSlotAccess().getCommaKeyword_2_1_8_0());
+						}
+					)?
+					otherlv_30=Default
+					{
+						newLeafNode(otherlv_30, grammarAccess.getPluginSlotAccess().getDefaultKeyword_2_1_8_1());
+					}
+					(
+						(
+							{
+								if ($current==null) {
+									$current = createModelElement(grammarAccess.getPluginSlotRule());
+								}
+							}
+							{
+								newCompositeNode(grammarAccess.getPluginSlotAccess().getDefaultPluginPluginCrossReference_2_1_8_2_0());
+							}
+							ruleQualifiedRef
+							{
+								afterParserOrEnumRuleCall();
+							}
+						)
+					)
+				)?
+				otherlv_32=RightCurlyBracket
+				{
+					newLeafNode(otherlv_32, grammarAccess.getPluginSlotAccess().getRightCurlyBracketKeyword_2_1_9());
+				}
+			)
+		)
+	)
+;
+
+// Entry rule entryRuleAddedKeywordName
+entryRuleAddedKeywordName returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getAddedKeywordNameRule()); }
+	iv_ruleAddedKeywordName=ruleAddedKeywordName
+	{ $current=$iv_ruleAddedKeywordName.current.getText(); }
+	EOF;
+
+// Rule AddedKeywordName
+ruleAddedKeywordName returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		kw=Plugins
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getPluginsKeyword_0());
+		}
+		    |
+		kw=Implements
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getImplementsKeyword_1());
+		}
+		    |
+		kw=Pluginslots
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getPluginslotsKeyword_2());
+		}
+		    |
+		kw=Base
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getBaseKeyword_3());
+		}
+		    |
+		kw=Parameter
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getParameterKeyword_4());
+		}
+		    |
+		kw=Format
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getFormatKeyword_5());
+		}
+		    |
+		kw=Multiple
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getAddedKeywordNameAccess().getMultipleKeyword_6());
+		}
+	)
+;
+
+// Entry rule entryRuleEString
+entryRuleEString returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getEStringRule()); }
+	iv_ruleEString=ruleEString
+	{ $current=$iv_ruleEString.current.getText(); }
+	EOF;
+
+// Rule EString
+ruleEString returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		this_STRING_0=RULE_STRING
+		{
+			$current.merge(this_STRING_0);
+		}
+		{
+			newLeafNode(this_STRING_0, grammarAccess.getEStringAccess().getSTRINGTerminalRuleCall_0());
+		}
+		    |
+		this_ID_1=RULE_ID
+		{
+			$current.merge(this_ID_1);
+		}
+		{
+			newLeafNode(this_ID_1, grammarAccess.getEStringAccess().getIDTerminalRuleCall_1());
+		}
+		    |
+		kw=Class
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getEStringAccess().getClassKeyword_2());
+		}
+		    |
+		kw=Library
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getEStringAccess().getLibraryKeyword_3());
+		}
+	)
+;
+
+// Entry rule entryRuleRosNames
+entryRuleRosNames returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getRosNamesRule()); }
+	iv_ruleRosNames=ruleRosNames
+	{ $current=$iv_ruleRosNames.current.getText(); }
+	EOF;
+
+// Rule RosNames
+ruleRosNames returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		this_ROS_CONVENTION_A_0=RULE_ROS_CONVENTION_A
+		{
+			$current.merge(this_ROS_CONVENTION_A_0);
+		}
+		{
+			newLeafNode(this_ROS_CONVENTION_A_0, grammarAccess.getRosNamesAccess().getROS_CONVENTION_ATerminalRuleCall_0());
+		}
+		    |
+		this_ID_1=RULE_ID
+		{
+			$current.merge(this_ID_1);
+		}
+		{
+			newLeafNode(this_ID_1, grammarAccess.getRosNamesAccess().getIDTerminalRuleCall_1());
+		}
+		    |
+		kw=Node
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getRosNamesAccess().getNodeKeyword_2());
+		}
+		    |
+		kw=Class
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getRosNamesAccess().getClassKeyword_3());
+		}
+		    |
+		kw=Library
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getRosNamesAccess().getLibraryKeyword_4());
+		}
+	)
+;
+
+// Entry rule entryRuleExtensionKey
+entryRuleExtensionKey returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionKeyRule()); }
+	iv_ruleExtensionKey=ruleExtensionKey
+	{ $current=$iv_ruleExtensionKey.current.getText(); }
+	EOF;
+
+// Rule ExtensionKey
+ruleExtensionKey returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		this_ID_0=RULE_ID
+		{
+			$current.merge(this_ID_0);
+		}
+		{
+			newLeafNode(this_ID_0, grammarAccess.getExtensionKeyAccess().getIDTerminalRuleCall_0());
+		}
+		    |
+		this_STRING_1=RULE_STRING
+		{
+			$current.merge(this_STRING_1);
+		}
+		{
+			newLeafNode(this_STRING_1, grammarAccess.getExtensionKeyAccess().getSTRINGTerminalRuleCall_1());
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getExtensionKeyAccess().getKEYWORDParserRuleCall_2());
+		}
+		this_KEYWORD_2=ruleKEYWORD
+		{
+			$current.merge(this_KEYWORD_2);
+		}
+		{
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		kw=Node
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getNodeKeyword_3());
+		}
+		    |
+		kw=Class
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getClassKeyword_4());
+		}
+		    |
+		kw=Library
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getLibraryKeyword_5());
+		}
+		    |
+		kw=String
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getStringKeyword_6());
+		}
+		    |
+		kw=Integer
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getIntegerKeyword_7());
+		}
+		    |
+		kw=Double
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getDoubleKeyword_8());
+		}
+		    |
+		kw=Boolean
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getBooleanKeyword_9());
+		}
+		    |
+		kw=Base64
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getBase64Keyword_10());
+		}
+		    |
+		kw=Array
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getArrayKeyword_11());
+		}
+		    |
+		kw=List
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getListKeyword_12());
+		}
+		    |
+		kw=Struct
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getStructKeyword_13());
+		}
+		    |
+		kw=Date
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getDateKeyword_14());
+		}
+		    |
+		kw=Any
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getAnyKeyword_15());
+		}
+		    |
+		kw=Bool
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getBoolKeyword_16());
+		}
+		    |
+		kw=Int8
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getInt8Keyword_17());
+		}
+		    |
+		kw=Uint8
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getUint8Keyword_18());
+		}
+		    |
+		kw=Int16
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getInt16Keyword_19());
+		}
+		    |
+		kw=Uint16
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getUint16Keyword_20());
+		}
+		    |
+		kw=Int32
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getInt32Keyword_21());
+		}
+		    |
+		kw=Uint32
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getUint32Keyword_22());
+		}
+		    |
+		kw=Int64
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getInt64Keyword_23());
+		}
+		    |
+		kw=Uint64
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getUint64Keyword_24());
+		}
+		    |
+		kw=Float32
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getFloat32Keyword_25());
+		}
+		    |
+		kw=Float64
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getFloat64Keyword_26());
+		}
+		    |
+		kw=String_1
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getStringKeyword_27());
+		}
+		    |
+		kw=Char
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getCharKeyword_28());
+		}
+		    |
+		kw=Byte
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getByteKeyword_29());
+		}
+		    |
+		kw=Header
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionKeyAccess().getHeaderKeyword_30());
+		}
+	)
+;
+
+// Entry rule entryRuleExtensionColonKey
+entryRuleExtensionColonKey returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionColonKeyRule()); }
+	iv_ruleExtensionColonKey=ruleExtensionColonKey
+	{ $current=$iv_ruleExtensionColonKey.current.getText(); }
+	EOF;
+
+// Rule ExtensionColonKey
+ruleExtensionColonKey returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		kw=Ns
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getNsKeyword_0());
+		}
+		    |
+		kw=Type_1
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getTypeKeyword_1());
+		}
+		    |
+		kw=Value_1
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getValueKeyword_2());
+		}
+		    |
+		kw=Default
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getDefaultKeyword_3());
+		}
+		    |
+		kw=FromGitRepo
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getFromGitRepoKeyword_4());
+		}
+		    |
+		kw=Dependencies
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getDependenciesKeyword_5());
+		}
+		    |
+		kw=Msgs
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getMsgsKeyword_6());
+		}
+		    |
+		kw=Srvs
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getSrvsKeyword_7());
+		}
+		    |
+		kw=Actions
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getActionsKeyword_8());
+		}
+		    |
+		kw=Node_1
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getNodeKeyword_9());
+		}
+		    |
+		kw=Publishers
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getPublishersKeyword_10());
+		}
+		    |
+		kw=Subscribers
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getSubscribersKeyword_11());
+		}
+		    |
+		kw=Serviceservers
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getServiceserversKeyword_12());
+		}
+		    |
+		kw=Serviceclients
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getServiceclientsKeyword_13());
+		}
+		    |
+		kw=Actionservers
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getActionserversKeyword_14());
+		}
+		    |
+		kw=Actionclients
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getActionclientsKeyword_15());
+		}
+		    |
+		kw=Parameters
+		{
+			$current.merge(kw);
+			newLeafNode(kw, grammarAccess.getExtensionColonKeyAccess().getParametersKeyword_16());
+		}
 	)
 ;
 
@@ -1302,34 +2730,58 @@ rulePublisher returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getPublisherAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getPublisherRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getPublisherAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getPublisherRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getPublisherAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getPublisherAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getPublisherRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getPublisherAccess().getColonKeyword_2());
+			newLeafNode(this_BEGIN_4, grammarAccess.getPublisherAccess().getBEGINTerminalRuleCall_2());
 		}
-		this_BEGIN_3=RULE_BEGIN
+		otherlv_5=Type_1
 		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getPublisherAccess().getBEGINTerminalRuleCall_3());
-		}
-		otherlv_4=Type_1
-		{
-			newLeafNode(otherlv_4, grammarAccess.getPublisherAccess().getTypeKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getPublisherAccess().getTypeKeyword_3());
 		}
 		(
 			(
@@ -1339,7 +2791,7 @@ rulePublisher returns [EObject current=null]
 					}
 				}
 				{
-					newCompositeNode(grammarAccess.getPublisherAccess().getMessageTopicSpecCrossReference_5_0());
+					newCompositeNode(grammarAccess.getPublisherAccess().getMessageTopicSpecCrossReference_4_0());
 				}
 				ruleEString
 				{
@@ -1348,16 +2800,16 @@ rulePublisher returns [EObject current=null]
 			)
 		)
 		(
-			otherlv_6=Ns
+			otherlv_7=Ns
 			{
-				newLeafNode(otherlv_6, grammarAccess.getPublisherAccess().getNsKeyword_6_0());
+				newLeafNode(otherlv_7, grammarAccess.getPublisherAccess().getNsKeyword_5_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getPublisherAccess().getNamespaceNamespaceParserRuleCall_6_1_0());
+						newCompositeNode(grammarAccess.getPublisherAccess().getNamespaceNamespaceParserRuleCall_5_1_0());
 					}
-					lv_namespace_7_0=ruleNamespace
+					lv_namespace_8_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getPublisherRule());
@@ -1365,16 +2817,16 @@ rulePublisher returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_7_0,
+							lv_namespace_8_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_8=RULE_END
+		this_END_9=RULE_END
 		{
-			newLeafNode(this_END_8, grammarAccess.getPublisherAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_9, grammarAccess.getPublisherAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -1404,34 +2856,58 @@ ruleSubscriber returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getSubscriberAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getSubscriberRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getSubscriberAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getSubscriberRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getSubscriberAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getSubscriberAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getSubscriberRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getSubscriberAccess().getColonKeyword_2());
+			newLeafNode(this_BEGIN_4, grammarAccess.getSubscriberAccess().getBEGINTerminalRuleCall_2());
 		}
-		this_BEGIN_3=RULE_BEGIN
+		otherlv_5=Type_1
 		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getSubscriberAccess().getBEGINTerminalRuleCall_3());
-		}
-		otherlv_4=Type_1
-		{
-			newLeafNode(otherlv_4, grammarAccess.getSubscriberAccess().getTypeKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getSubscriberAccess().getTypeKeyword_3());
 		}
 		(
 			(
@@ -1441,7 +2917,7 @@ ruleSubscriber returns [EObject current=null]
 					}
 				}
 				{
-					newCompositeNode(grammarAccess.getSubscriberAccess().getMessageTopicSpecCrossReference_5_0());
+					newCompositeNode(grammarAccess.getSubscriberAccess().getMessageTopicSpecCrossReference_4_0());
 				}
 				ruleEString
 				{
@@ -1450,16 +2926,16 @@ ruleSubscriber returns [EObject current=null]
 			)
 		)
 		(
-			otherlv_6=Ns
+			otherlv_7=Ns
 			{
-				newLeafNode(otherlv_6, grammarAccess.getSubscriberAccess().getNsKeyword_6_0());
+				newLeafNode(otherlv_7, grammarAccess.getSubscriberAccess().getNsKeyword_5_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getSubscriberAccess().getNamespaceNamespaceParserRuleCall_6_1_0());
+						newCompositeNode(grammarAccess.getSubscriberAccess().getNamespaceNamespaceParserRuleCall_5_1_0());
 					}
-					lv_namespace_7_0=ruleNamespace
+					lv_namespace_8_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getSubscriberRule());
@@ -1467,16 +2943,16 @@ ruleSubscriber returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_7_0,
+							lv_namespace_8_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_8=RULE_END
+		this_END_9=RULE_END
 		{
-			newLeafNode(this_END_8, grammarAccess.getSubscriberAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_9, grammarAccess.getSubscriberAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -1506,34 +2982,58 @@ ruleServiceServer returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getServiceServerAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getServiceServerRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getServiceServerAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getServiceServerRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getServiceServerAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getServiceServerAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getServiceServerRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getServiceServerAccess().getColonKeyword_2());
+			newLeafNode(this_BEGIN_4, grammarAccess.getServiceServerAccess().getBEGINTerminalRuleCall_2());
 		}
-		this_BEGIN_3=RULE_BEGIN
+		otherlv_5=Type_1
 		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getServiceServerAccess().getBEGINTerminalRuleCall_3());
-		}
-		otherlv_4=Type_1
-		{
-			newLeafNode(otherlv_4, grammarAccess.getServiceServerAccess().getTypeKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getServiceServerAccess().getTypeKeyword_3());
 		}
 		(
 			(
@@ -1543,7 +3043,7 @@ ruleServiceServer returns [EObject current=null]
 					}
 				}
 				{
-					newCompositeNode(grammarAccess.getServiceServerAccess().getServiceServiceSpecCrossReference_5_0());
+					newCompositeNode(grammarAccess.getServiceServerAccess().getServiceServiceSpecCrossReference_4_0());
 				}
 				ruleEString
 				{
@@ -1552,16 +3052,16 @@ ruleServiceServer returns [EObject current=null]
 			)
 		)
 		(
-			otherlv_6=Ns
+			otherlv_7=Ns
 			{
-				newLeafNode(otherlv_6, grammarAccess.getServiceServerAccess().getNsKeyword_6_0());
+				newLeafNode(otherlv_7, grammarAccess.getServiceServerAccess().getNsKeyword_5_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getServiceServerAccess().getNamespaceNamespaceParserRuleCall_6_1_0());
+						newCompositeNode(grammarAccess.getServiceServerAccess().getNamespaceNamespaceParserRuleCall_5_1_0());
 					}
-					lv_namespace_7_0=ruleNamespace
+					lv_namespace_8_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getServiceServerRule());
@@ -1569,16 +3069,16 @@ ruleServiceServer returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_7_0,
+							lv_namespace_8_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_8=RULE_END
+		this_END_9=RULE_END
 		{
-			newLeafNode(this_END_8, grammarAccess.getServiceServerAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_9, grammarAccess.getServiceServerAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -1608,34 +3108,58 @@ ruleServiceClient returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getServiceClientAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getServiceClientRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getServiceClientAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getServiceClientRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getServiceClientAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getServiceClientAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getServiceClientRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getServiceClientAccess().getColonKeyword_2());
+			newLeafNode(this_BEGIN_4, grammarAccess.getServiceClientAccess().getBEGINTerminalRuleCall_2());
 		}
-		this_BEGIN_3=RULE_BEGIN
+		otherlv_5=Type_1
 		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getServiceClientAccess().getBEGINTerminalRuleCall_3());
-		}
-		otherlv_4=Type_1
-		{
-			newLeafNode(otherlv_4, grammarAccess.getServiceClientAccess().getTypeKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getServiceClientAccess().getTypeKeyword_3());
 		}
 		(
 			(
@@ -1645,7 +3169,7 @@ ruleServiceClient returns [EObject current=null]
 					}
 				}
 				{
-					newCompositeNode(grammarAccess.getServiceClientAccess().getServiceServiceSpecCrossReference_5_0());
+					newCompositeNode(grammarAccess.getServiceClientAccess().getServiceServiceSpecCrossReference_4_0());
 				}
 				ruleEString
 				{
@@ -1654,16 +3178,16 @@ ruleServiceClient returns [EObject current=null]
 			)
 		)
 		(
-			otherlv_6=Ns
+			otherlv_7=Ns
 			{
-				newLeafNode(otherlv_6, grammarAccess.getServiceClientAccess().getNsKeyword_6_0());
+				newLeafNode(otherlv_7, grammarAccess.getServiceClientAccess().getNsKeyword_5_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getServiceClientAccess().getNamespaceNamespaceParserRuleCall_6_1_0());
+						newCompositeNode(grammarAccess.getServiceClientAccess().getNamespaceNamespaceParserRuleCall_5_1_0());
 					}
-					lv_namespace_7_0=ruleNamespace
+					lv_namespace_8_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getServiceClientRule());
@@ -1671,16 +3195,16 @@ ruleServiceClient returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_7_0,
+							lv_namespace_8_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_8=RULE_END
+		this_END_9=RULE_END
 		{
-			newLeafNode(this_END_8, grammarAccess.getServiceClientAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_9, grammarAccess.getServiceClientAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -1710,34 +3234,58 @@ ruleActionServer returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getActionServerAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getActionServerRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getActionServerAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getActionServerRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getActionServerAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getActionServerAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getActionServerRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getActionServerAccess().getColonKeyword_2());
+			newLeafNode(this_BEGIN_4, grammarAccess.getActionServerAccess().getBEGINTerminalRuleCall_2());
 		}
-		this_BEGIN_3=RULE_BEGIN
+		otherlv_5=Type_1
 		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getActionServerAccess().getBEGINTerminalRuleCall_3());
-		}
-		otherlv_4=Type_1
-		{
-			newLeafNode(otherlv_4, grammarAccess.getActionServerAccess().getTypeKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getActionServerAccess().getTypeKeyword_3());
 		}
 		(
 			(
@@ -1747,7 +3295,7 @@ ruleActionServer returns [EObject current=null]
 					}
 				}
 				{
-					newCompositeNode(grammarAccess.getActionServerAccess().getActionActionSpecCrossReference_5_0());
+					newCompositeNode(grammarAccess.getActionServerAccess().getActionActionSpecCrossReference_4_0());
 				}
 				ruleEString
 				{
@@ -1756,16 +3304,16 @@ ruleActionServer returns [EObject current=null]
 			)
 		)
 		(
-			otherlv_6=Ns
+			otherlv_7=Ns
 			{
-				newLeafNode(otherlv_6, grammarAccess.getActionServerAccess().getNsKeyword_6_0());
+				newLeafNode(otherlv_7, grammarAccess.getActionServerAccess().getNsKeyword_5_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getActionServerAccess().getNamespaceNamespaceParserRuleCall_6_1_0());
+						newCompositeNode(grammarAccess.getActionServerAccess().getNamespaceNamespaceParserRuleCall_5_1_0());
 					}
-					lv_namespace_7_0=ruleNamespace
+					lv_namespace_8_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getActionServerRule());
@@ -1773,16 +3321,16 @@ ruleActionServer returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_7_0,
+							lv_namespace_8_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_8=RULE_END
+		this_END_9=RULE_END
 		{
-			newLeafNode(this_END_8, grammarAccess.getActionServerAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_9, grammarAccess.getActionServerAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -1812,34 +3360,58 @@ ruleActionClient returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getActionClientAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getActionClientRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getActionClientAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getActionClientRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getActionClientAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getActionClientAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getActionClientRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getActionClientAccess().getColonKeyword_2());
+			newLeafNode(this_BEGIN_4, grammarAccess.getActionClientAccess().getBEGINTerminalRuleCall_2());
 		}
-		this_BEGIN_3=RULE_BEGIN
+		otherlv_5=Type_1
 		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getActionClientAccess().getBEGINTerminalRuleCall_3());
-		}
-		otherlv_4=Type_1
-		{
-			newLeafNode(otherlv_4, grammarAccess.getActionClientAccess().getTypeKeyword_4());
+			newLeafNode(otherlv_5, grammarAccess.getActionClientAccess().getTypeKeyword_3());
 		}
 		(
 			(
@@ -1849,7 +3421,7 @@ ruleActionClient returns [EObject current=null]
 					}
 				}
 				{
-					newCompositeNode(grammarAccess.getActionClientAccess().getActionActionSpecCrossReference_5_0());
+					newCompositeNode(grammarAccess.getActionClientAccess().getActionActionSpecCrossReference_4_0());
 				}
 				ruleEString
 				{
@@ -1858,16 +3430,16 @@ ruleActionClient returns [EObject current=null]
 			)
 		)
 		(
-			otherlv_6=Ns
+			otherlv_7=Ns
 			{
-				newLeafNode(otherlv_6, grammarAccess.getActionClientAccess().getNsKeyword_6_0());
+				newLeafNode(otherlv_7, grammarAccess.getActionClientAccess().getNsKeyword_5_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getActionClientAccess().getNamespaceNamespaceParserRuleCall_6_1_0());
+						newCompositeNode(grammarAccess.getActionClientAccess().getNamespaceNamespaceParserRuleCall_5_1_0());
 					}
-					lv_namespace_7_0=ruleNamespace
+					lv_namespace_8_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getActionClientRule());
@@ -1875,16 +3447,16 @@ ruleActionClient returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_7_0,
+							lv_namespace_8_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_8=RULE_END
+		this_END_9=RULE_END
 		{
-			newLeafNode(this_END_8, grammarAccess.getActionClientAccess().getENDTerminalRuleCall_7());
+			newLeafNode(this_END_9, grammarAccess.getActionClientAccess().getENDTerminalRuleCall_6());
 		}
 	)
 ;
@@ -1999,7 +3571,7 @@ ruleExternalDependency returns [EObject current=null]
 						$current,
 						"name",
 						lv_name_2_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
+						"de.fraunhofer.ipa.ros.Ros.EString");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -2351,42 +3923,66 @@ ruleParameter returns [EObject current=null]
 		)
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getParameterAccess().getNameEStringParserRuleCall_1_0_0_0());
+						}
+						lv_name_1_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getParameterRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_1_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
 				{
-					newCompositeNode(grammarAccess.getParameterAccess().getNameEStringParserRuleCall_1_0());
-				}
-				lv_name_1_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParameterRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_1_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_2, grammarAccess.getParameterAccess().getColonKeyword_1_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getParameterAccess().getNameAddedKeywordNameParserRuleCall_1_1_0());
+					}
+					lv_name_3_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getParameterRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_3_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_2=Colon
+		this_BEGIN_4=RULE_BEGIN
 		{
-			newLeafNode(otherlv_2, grammarAccess.getParameterAccess().getColonKeyword_2());
-		}
-		this_BEGIN_3=RULE_BEGIN
-		{
-			newLeafNode(this_BEGIN_3, grammarAccess.getParameterAccess().getBEGINTerminalRuleCall_3());
+			newLeafNode(this_BEGIN_4, grammarAccess.getParameterAccess().getBEGINTerminalRuleCall_2());
 		}
 		(
-			otherlv_4=Ns
+			otherlv_5=Ns
 			{
-				newLeafNode(otherlv_4, grammarAccess.getParameterAccess().getNsKeyword_4_0());
+				newLeafNode(otherlv_5, grammarAccess.getParameterAccess().getNsKeyword_3_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getParameterAccess().getNamespaceNamespaceParserRuleCall_4_1_0());
+						newCompositeNode(grammarAccess.getParameterAccess().getNamespaceNamespaceParserRuleCall_3_1_0());
 					}
-					lv_namespace_5_0=ruleNamespace
+					lv_namespace_6_0=ruleNamespace
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getParameterRule());
@@ -2394,23 +3990,23 @@ ruleParameter returns [EObject current=null]
 						set(
 							$current,
 							"namespace",
-							lv_namespace_5_0,
+							lv_namespace_6_0,
 							"de.fraunhofer.ipa.ros.Basics.Namespace");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		otherlv_6=Type_1
+		otherlv_7=Type_1
 		{
-			newLeafNode(otherlv_6, grammarAccess.getParameterAccess().getTypeKeyword_5());
+			newLeafNode(otherlv_7, grammarAccess.getParameterAccess().getTypeKeyword_4());
 		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getParameterAccess().getTypeParameterTypeParserRuleCall_6_0());
+					newCompositeNode(grammarAccess.getParameterAccess().getTypeParameterTypeParserRuleCall_5_0());
 				}
-				lv_type_7_0=ruleParameterType
+				lv_type_8_0=ruleParameterType
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getParameterRule());
@@ -2418,23 +4014,23 @@ ruleParameter returns [EObject current=null]
 					set(
 						$current,
 						"type",
-						lv_type_7_0,
+						lv_type_8_0,
 						"de.fraunhofer.ipa.ros.Basics.ParameterType");
 					afterParserOrEnumRuleCall();
 				}
 			)
 		)
 		(
-			otherlv_8=Value_1
+			otherlv_9=Value_1
 			{
-				newLeafNode(otherlv_8, grammarAccess.getParameterAccess().getValueKeyword_7_0());
+				newLeafNode(otherlv_9, grammarAccess.getParameterAccess().getValueKeyword_6_0());
 			}
 			(
 				(
 					{
-						newCompositeNode(grammarAccess.getParameterAccess().getValueParameterValueParserRuleCall_7_1_0());
+						newCompositeNode(grammarAccess.getParameterAccess().getValueParameterValueParserRuleCall_6_1_0());
 					}
-					lv_value_9_0=ruleParameterValue
+					lv_value_10_0=ruleParameterValue
 					{
 						if ($current==null) {
 							$current = createModelElementForParent(grammarAccess.getParameterRule());
@@ -2442,16 +4038,16 @@ ruleParameter returns [EObject current=null]
 						set(
 							$current,
 							"value",
-							lv_value_9_0,
+							lv_value_10_0,
 							"de.fraunhofer.ipa.ros.Basics.ParameterValue");
 						afterParserOrEnumRuleCall();
 					}
 				)
 			)
 		)?
-		this_END_10=RULE_END
+		this_END_11=RULE_END
 		{
-			newLeafNode(this_END_10, grammarAccess.getParameterAccess().getENDTerminalRuleCall_8());
+			newLeafNode(this_END_11, grammarAccess.getParameterAccess().getENDTerminalRuleCall_7());
 		}
 	)
 ;
@@ -3265,7 +4861,7 @@ ruleParameterAny returns [EObject current=null]
 							$current,
 							"value",
 							lv_value_3_0,
-							"de.fraunhofer.ipa.ros.Basics.EString");
+							"de.fraunhofer.ipa.ros.Ros.EString");
 						afterParserOrEnumRuleCall();
 					}
 				)
@@ -3303,7 +4899,7 @@ ruleParameterString returns [EObject current=null]
 					$current,
 					"value",
 					lv_value_0_0,
-					"de.fraunhofer.ipa.ros.Basics.EString");
+					"de.fraunhofer.ipa.ros.Ros.EString");
 				afterParserOrEnumRuleCall();
 			}
 		)
@@ -3571,33 +5167,57 @@ ruleParameterStructMember returns [EObject current=null]
 	(
 		(
 			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getParameterStructMemberAccess().getNameEStringParserRuleCall_0_0_0_0());
+						}
+						lv_name_0_0=ruleEString
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getParameterStructMemberRule());
+							}
+							set(
+								$current,
+								"name",
+								lv_name_0_0,
+								"de.fraunhofer.ipa.ros.Ros.EString");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_1=Colon
 				{
-					newCompositeNode(grammarAccess.getParameterStructMemberAccess().getNameEStringParserRuleCall_0_0());
-				}
-				lv_name_0_0=ruleEString
-				{
-					if ($current==null) {
-						$current = createModelElementForParent(grammarAccess.getParameterStructMemberRule());
-					}
-					set(
-						$current,
-						"name",
-						lv_name_0_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
-					afterParserOrEnumRuleCall();
+					newLeafNode(otherlv_1, grammarAccess.getParameterStructMemberAccess().getColonKeyword_0_0_1());
 				}
 			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getParameterStructMemberAccess().getNameAddedKeywordNameParserRuleCall_0_1_0());
+					}
+					lv_name_2_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getParameterStructMemberRule());
+						}
+						set(
+							$current,
+							"name",
+							lv_name_2_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
 		)
-		otherlv_1=Colon
-		{
-			newLeafNode(otherlv_1, grammarAccess.getParameterStructMemberAccess().getColonKeyword_1());
-		}
 		(
 			(
 				{
-					newCompositeNode(grammarAccess.getParameterStructMemberAccess().getValueParameterValueParserRuleCall_2_0());
+					newCompositeNode(grammarAccess.getParameterStructMemberAccess().getValueParameterValueParserRuleCall_1_0());
 				}
-				lv_value_2_0=ruleParameterValue
+				lv_value_3_0=ruleParameterValue
 				{
 					if ($current==null) {
 						$current = createModelElementForParent(grammarAccess.getParameterStructMemberRule());
@@ -3605,7 +5225,7 @@ ruleParameterStructMember returns [EObject current=null]
 					set(
 						$current,
 						"value",
-						lv_value_2_0,
+						lv_value_3_0,
 						"de.fraunhofer.ipa.ros.Basics.ParameterValue");
 					afterParserOrEnumRuleCall();
 				}
@@ -3644,7 +5264,7 @@ ruleParameterStructTypeMember returns [EObject current=null]
 						$current,
 						"name",
 						lv_name_0_0,
-						"de.fraunhofer.ipa.ros.Basics.EString");
+						"de.fraunhofer.ipa.ros.Ros.EString");
 					afterParserOrEnumRuleCall();
 				}
 			)
@@ -3872,7 +5492,7 @@ ruleMessagePart returns [EObject current=null]
 							$current,
 							"Data",
 							lv_Data_1_3,
-							"de.fraunhofer.ipa.ros.Basics.EString");
+							"de.fraunhofer.ipa.ros.Ros.EString");
 						afterParserOrEnumRuleCall();
 					}
 				)
@@ -3897,8 +5517,246 @@ ruleAbstractType returns [EObject current=null]
 	leaveRule();
 }:
 	(
+		(
+			{
+				newCompositeNode(grammarAccess.getAbstractTypeAccess().getScalarTypeParserRuleCall_0_0());
+			}
+			this_ScalarType_0=ruleScalarType
+			{
+				$current = $this_ScalarType_0.current;
+				afterParserOrEnumRuleCall();
+			}
+			(
+				(
+					{
+						$current = forceCreateModelElementAndSet(
+							grammarAccess.getAbstractTypeAccess().getSizedArrayElementAction_0_1_0(),
+							$current);
+					}
+				)
+				otherlv_2=LeftSquareBracket
+				{
+					newLeafNode(otherlv_2, grammarAccess.getAbstractTypeAccess().getLeftSquareBracketKeyword_0_1_1());
+				}
+				(
+					(
+						lv_bounded_3_0=LessThanSignEqualsSign
+						{
+							newLeafNode(lv_bounded_3_0, grammarAccess.getAbstractTypeAccess().getBoundedLessThanSignEqualsSignKeyword_0_1_2_0());
+						}
+						{
+							if ($current==null) {
+								$current = createModelElement(grammarAccess.getAbstractTypeRule());
+							}
+							setWithLastConsumed($current, "bounded", lv_bounded_3_0 != null, "<=");
+						}
+					)
+				)?
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getAbstractTypeAccess().getSizeArraySizeParserRuleCall_0_1_3_0());
+						}
+						lv_size_4_0=ruleArraySize
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getAbstractTypeRule());
+							}
+							set(
+								$current,
+								"size",
+								lv_size_4_0,
+								"de.fraunhofer.ipa.ros.Basics.ArraySize");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_5=RightSquareBracket
+				{
+					newLeafNode(otherlv_5, grammarAccess.getAbstractTypeAccess().getRightSquareBracketKeyword_0_1_4());
+				}
+			)?
+		)
+		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getBoolParserRuleCall_0());
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getBoolArrayParserRuleCall_1());
+		}
+		this_boolArray_6=ruleboolArray
+		{
+			$current = $this_boolArray_6.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt8ArrayParserRuleCall_2());
+		}
+		this_int8Array_7=ruleint8Array
+		{
+			$current = $this_int8Array_7.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint8ArrayParserRuleCall_3());
+		}
+		this_uint8Array_8=ruleuint8Array
+		{
+			$current = $this_uint8Array_8.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt16ArrayParserRuleCall_4());
+		}
+		this_int16Array_9=ruleint16Array
+		{
+			$current = $this_int16Array_9.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint16ArrayParserRuleCall_5());
+		}
+		this_uint16Array_10=ruleuint16Array
+		{
+			$current = $this_uint16Array_10.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt32ArrayParserRuleCall_6());
+		}
+		this_int32Array_11=ruleint32Array
+		{
+			$current = $this_int32Array_11.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint32ArrayParserRuleCall_7());
+		}
+		this_uint32Array_12=ruleuint32Array
+		{
+			$current = $this_uint32Array_12.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt64ArrayParserRuleCall_8());
+		}
+		this_int64Array_13=ruleint64Array
+		{
+			$current = $this_int64Array_13.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint64ArrayParserRuleCall_9());
+		}
+		this_uint64Array_14=ruleuint64Array
+		{
+			$current = $this_uint64Array_14.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getFloat32ArrayParserRuleCall_10());
+		}
+		this_float32Array_15=rulefloat32Array
+		{
+			$current = $this_float32Array_15.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getFloat64ArrayParserRuleCall_11());
+		}
+		this_float64Array_16=rulefloat64Array
+		{
+			$current = $this_float64Array_16.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getString0ArrayParserRuleCall_12());
+		}
+		this_string0Array_17=rulestring0Array
+		{
+			$current = $this_string0Array_17.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getByteArrayParserRuleCall_13());
+		}
+		this_byteArray_18=rulebyteArray
+		{
+			$current = $this_byteArray_18.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getArraySpecRefParserRuleCall_14());
+		}
+		this_ArraySpecRef_19=ruleArraySpecRef
+		{
+			$current = $this_ArraySpecRef_19.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getAbstractTypeAccess().getCharArrayParserRuleCall_15());
+		}
+		this_charArray_20=rulecharArray
+		{
+			$current = $this_charArray_20.current;
+			afterParserOrEnumRuleCall();
+		}
+	)
+;
+
+// Entry rule entryRuleArraySize
+entryRuleArraySize returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getArraySizeRule()); }
+	iv_ruleArraySize=ruleArraySize
+	{ $current=$iv_ruleArraySize.current.getText(); }
+	EOF;
+
+// Rule ArraySize
+ruleArraySize returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	this_DECINT_0=RULE_DECINT
+	{
+		$current.merge(this_DECINT_0);
+	}
+	{
+		newLeafNode(this_DECINT_0, grammarAccess.getArraySizeAccess().getDECINTTerminalRuleCall());
+	}
+;
+
+// Entry rule entryRuleScalarType
+entryRuleScalarType returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getScalarTypeRule()); }
+	iv_ruleScalarType=ruleScalarType
+	{ $current=$iv_ruleScalarType.current; }
+	EOF;
+
+// Rule ScalarType
+ruleScalarType returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		{
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getBoolParserRuleCall_0());
 		}
 		this_bool_0=rulebool
 		{
@@ -3907,7 +5765,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt8ParserRuleCall_1());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getInt8ParserRuleCall_1());
 		}
 		this_int8_1=ruleint8
 		{
@@ -3916,7 +5774,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint8ParserRuleCall_2());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getUint8ParserRuleCall_2());
 		}
 		this_uint8_2=ruleuint8
 		{
@@ -3925,7 +5783,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt16ParserRuleCall_3());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getInt16ParserRuleCall_3());
 		}
 		this_int16_3=ruleint16
 		{
@@ -3934,7 +5792,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint16ParserRuleCall_4());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getUint16ParserRuleCall_4());
 		}
 		this_uint16_4=ruleuint16
 		{
@@ -3943,7 +5801,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt32ParserRuleCall_5());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getInt32ParserRuleCall_5());
 		}
 		this_int32_5=ruleint32
 		{
@@ -3952,7 +5810,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint32ParserRuleCall_6());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getUint32ParserRuleCall_6());
 		}
 		this_uint32_6=ruleuint32
 		{
@@ -3961,7 +5819,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt64ParserRuleCall_7());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getInt64ParserRuleCall_7());
 		}
 		this_int64_7=ruleint64
 		{
@@ -3970,7 +5828,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint64ParserRuleCall_8());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getUint64ParserRuleCall_8());
 		}
 		this_uint64_8=ruleuint64
 		{
@@ -3979,7 +5837,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getFloat32ParserRuleCall_9());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getFloat32ParserRuleCall_9());
 		}
 		this_float32_9=rulefloat32
 		{
@@ -3988,7 +5846,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getFloat64ParserRuleCall_10());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getFloat64ParserRuleCall_10());
 		}
 		this_float64_10=rulefloat64
 		{
@@ -3997,7 +5855,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getString0ParserRuleCall_11());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getString0ParserRuleCall_11());
 		}
 		this_string0_11=rulestring0
 		{
@@ -4006,7 +5864,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getByteParserRuleCall_12());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getByteParserRuleCall_12());
 		}
 		this_byte_12=rulebyte
 		{
@@ -4015,7 +5873,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getTimeParserRuleCall_13());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getTimeParserRuleCall_13());
 		}
 		this_time_13=ruletime
 		{
@@ -4024,7 +5882,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getDurationParserRuleCall_14());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getDurationParserRuleCall_14());
 		}
 		this_duration_14=ruleduration
 		{
@@ -4033,7 +5891,7 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getHeaderParserRuleCall_15());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getHeaderParserRuleCall_15());
 		}
 		this_Header_15=ruleHeader
 		{
@@ -4042,155 +5900,20 @@ ruleAbstractType returns [EObject current=null]
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getBoolArrayParserRuleCall_16());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getSpecBaseRefParserRuleCall_16());
 		}
-		this_boolArray_16=ruleboolArray
+		this_SpecBaseRef_16=ruleSpecBaseRef
 		{
-			$current = $this_boolArray_16.current;
+			$current = $this_SpecBaseRef_16.current;
 			afterParserOrEnumRuleCall();
 		}
 		    |
 		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt8ArrayParserRuleCall_17());
+			newCompositeNode(grammarAccess.getScalarTypeAccess().getCharParserRuleCall_17());
 		}
-		this_int8Array_17=ruleint8Array
+		this_char_17=rulechar
 		{
-			$current = $this_int8Array_17.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint8ArrayParserRuleCall_18());
-		}
-		this_uint8Array_18=ruleuint8Array
-		{
-			$current = $this_uint8Array_18.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt16ArrayParserRuleCall_19());
-		}
-		this_int16Array_19=ruleint16Array
-		{
-			$current = $this_int16Array_19.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint16ArrayParserRuleCall_20());
-		}
-		this_uint16Array_20=ruleuint16Array
-		{
-			$current = $this_uint16Array_20.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt32ArrayParserRuleCall_21());
-		}
-		this_int32Array_21=ruleint32Array
-		{
-			$current = $this_int32Array_21.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint32ArrayParserRuleCall_22());
-		}
-		this_uint32Array_22=ruleuint32Array
-		{
-			$current = $this_uint32Array_22.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getInt64ArrayParserRuleCall_23());
-		}
-		this_int64Array_23=ruleint64Array
-		{
-			$current = $this_int64Array_23.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getUint64ArrayParserRuleCall_24());
-		}
-		this_uint64Array_24=ruleuint64Array
-		{
-			$current = $this_uint64Array_24.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getFloat32ArrayParserRuleCall_25());
-		}
-		this_float32Array_25=rulefloat32Array
-		{
-			$current = $this_float32Array_25.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getFloat64ArrayParserRuleCall_26());
-		}
-		this_float64Array_26=rulefloat64Array
-		{
-			$current = $this_float64Array_26.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getString0ArrayParserRuleCall_27());
-		}
-		this_string0Array_27=rulestring0Array
-		{
-			$current = $this_string0Array_27.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getByteArrayParserRuleCall_28());
-		}
-		this_byteArray_28=rulebyteArray
-		{
-			$current = $this_byteArray_28.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getSpecBaseRefParserRuleCall_29());
-		}
-		this_SpecBaseRef_29=ruleSpecBaseRef
-		{
-			$current = $this_SpecBaseRef_29.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getArraySpecRefParserRuleCall_30());
-		}
-		this_ArraySpecRef_30=ruleArraySpecRef
-		{
-			$current = $this_ArraySpecRef_30.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getCharParserRuleCall_31());
-		}
-		this_char_31=rulechar
-		{
-			$current = $this_char_31.current;
-			afterParserOrEnumRuleCall();
-		}
-		    |
-		{
-			newCompositeNode(grammarAccess.getAbstractTypeAccess().getCharArrayParserRuleCall_32());
-		}
-		this_charArray_32=rulecharArray
-		{
-			$current = $this_charArray_32.current;
+			$current = $this_char_17.current;
 			afterParserOrEnumRuleCall();
 		}
 	)
@@ -4699,9 +6422,17 @@ ruleboolArray returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Bool_1
+		otherlv_1=Bool
 		{
 			newLeafNode(otherlv_1, grammarAccess.getBoolArrayAccess().getBoolKeyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getBoolArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getBoolArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4729,9 +6460,17 @@ ruleint8Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Int8_1
+		otherlv_1=Int8
 		{
 			newLeafNode(otherlv_1, grammarAccess.getInt8ArrayAccess().getInt8Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getInt8ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getInt8ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4759,9 +6498,17 @@ ruleuint8Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Uint8_1
+		otherlv_1=Uint8
 		{
 			newLeafNode(otherlv_1, grammarAccess.getUint8ArrayAccess().getUint8Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getUint8ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getUint8ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4789,9 +6536,17 @@ ruleint16Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Int16_1
+		otherlv_1=Int16
 		{
 			newLeafNode(otherlv_1, grammarAccess.getInt16ArrayAccess().getInt16Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getInt16ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getInt16ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4819,9 +6574,17 @@ ruleuint16Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Uint16_1
+		otherlv_1=Uint16
 		{
 			newLeafNode(otherlv_1, grammarAccess.getUint16ArrayAccess().getUint16Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getUint16ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getUint16ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4849,9 +6612,17 @@ ruleint32Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Int32_1
+		otherlv_1=Int32
 		{
 			newLeafNode(otherlv_1, grammarAccess.getInt32ArrayAccess().getInt32Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getInt32ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getInt32ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4879,9 +6650,17 @@ ruleuint32Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Uint32_1
+		otherlv_1=Uint32
 		{
 			newLeafNode(otherlv_1, grammarAccess.getUint32ArrayAccess().getUint32Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getUint32ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getUint32ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4909,9 +6688,17 @@ ruleint64Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Int64_1
+		otherlv_1=Int64
 		{
 			newLeafNode(otherlv_1, grammarAccess.getInt64ArrayAccess().getInt64Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getInt64ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getInt64ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4939,9 +6726,17 @@ ruleuint64Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Uint64_1
+		otherlv_1=Uint64
 		{
 			newLeafNode(otherlv_1, grammarAccess.getUint64ArrayAccess().getUint64Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getUint64ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getUint64ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4969,9 +6764,17 @@ rulefloat32Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Float32_1
+		otherlv_1=Float32
 		{
 			newLeafNode(otherlv_1, grammarAccess.getFloat32ArrayAccess().getFloat32Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getFloat32ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getFloat32ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -4999,9 +6802,17 @@ rulefloat64Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Float64_1
+		otherlv_1=Float64
 		{
 			newLeafNode(otherlv_1, grammarAccess.getFloat64ArrayAccess().getFloat64Keyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getFloat64ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getFloat64ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -5029,9 +6840,17 @@ rulestring0Array returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=String_2
+		otherlv_1=String_1
 		{
 			newLeafNode(otherlv_1, grammarAccess.getString0ArrayAccess().getStringKeyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getString0ArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getString0ArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -5059,9 +6878,17 @@ rulebyteArray returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Byte_1
+		otherlv_1=Byte
 		{
 			newLeafNode(otherlv_1, grammarAccess.getByteArrayAccess().getByteKeyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getByteArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getByteArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -5089,9 +6916,17 @@ rulecharArray returns [EObject current=null]
 					$current);
 			}
 		)
-		otherlv_1=Char_1
+		otherlv_1=Char
 		{
 			newLeafNode(otherlv_1, grammarAccess.getCharArrayAccess().getCharKeyword_1());
+		}
+		otherlv_2=LeftSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getCharArrayAccess().getLeftSquareBracketKeyword_2());
+		}
+		otherlv_3=RightSquareBracket
+		{
+			newLeafNode(otherlv_3, grammarAccess.getCharArrayAccess().getRightSquareBracketKeyword_3());
 		}
 	)
 ;
@@ -5191,9 +7026,13 @@ ruleArraySpecRef returns [EObject current=null]
 				}
 			)
 		)
-		otherlv_1=LeftSquareBracketRightSquareBracket
+		otherlv_1=LeftSquareBracket
 		{
-			newLeafNode(otherlv_1, grammarAccess.getArraySpecRefAccess().getLeftSquareBracketRightSquareBracketKeyword_1());
+			newLeafNode(otherlv_1, grammarAccess.getArraySpecRefAccess().getLeftSquareBracketKeyword_1());
+		}
+		otherlv_2=RightSquareBracket
+		{
+			newLeafNode(otherlv_2, grammarAccess.getArraySpecRefAccess().getRightSquareBracketKeyword_2());
 		}
 	)
 ;
@@ -5282,15 +7121,15 @@ ruleKEYWORD returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()
 	)
 ;
 
-// Entry rule entryRuleEString
-entryRuleEString returns [String current=null]:
-	{ newCompositeNode(grammarAccess.getEStringRule()); }
-	iv_ruleEString=ruleEString
-	{ $current=$iv_ruleEString.current.getText(); }
+// Entry rule entryRuleQualifiedRef
+entryRuleQualifiedRef returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getQualifiedRefRule()); }
+	iv_ruleQualifiedRef=ruleQualifiedRef
+	{ $current=$iv_ruleQualifiedRef.current.getText(); }
 	EOF;
 
-// Rule EString
-ruleEString returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+// Rule QualifiedRef
+ruleQualifiedRef returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
 @init {
 	enterRule();
 }
@@ -5303,28 +7142,65 @@ ruleEString returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()
 			$current.merge(this_STRING_0);
 		}
 		{
-			newLeafNode(this_STRING_0, grammarAccess.getEStringAccess().getSTRINGTerminalRuleCall_0());
+			newLeafNode(this_STRING_0, grammarAccess.getQualifiedRefAccess().getSTRINGTerminalRuleCall_0());
 		}
 		    |
-		this_ID_1=RULE_ID
-		{
-			$current.merge(this_ID_1);
-		}
-		{
-			newLeafNode(this_ID_1, grammarAccess.getEStringAccess().getIDTerminalRuleCall_1());
-		}
+		(
+			this_ID_1=RULE_ID
+			{
+				$current.merge(this_ID_1);
+			}
+			{
+				newLeafNode(this_ID_1, grammarAccess.getQualifiedRefAccess().getIDTerminalRuleCall_1_0());
+			}
+			(
+				(
+					kw=FullStop
+					{
+						$current.merge(kw);
+						newLeafNode(kw, grammarAccess.getQualifiedRefAccess().getFullStopKeyword_1_1_0_0());
+					}
+					this_ID_3=RULE_ID
+					{
+						$current.merge(this_ID_3);
+					}
+					{
+						newLeafNode(this_ID_3, grammarAccess.getQualifiedRefAccess().getIDTerminalRuleCall_1_1_0_1());
+					}
+				)
+				    |
+				(
+					this_DOUBLE_4=RULE_DOUBLE
+					{
+						$current.merge(this_DOUBLE_4);
+					}
+					{
+						newLeafNode(this_DOUBLE_4, grammarAccess.getQualifiedRefAccess().getDOUBLETerminalRuleCall_1_1_1_0());
+					}
+					(
+						this_ID_5=RULE_ID
+						{
+							$current.merge(this_ID_5);
+						}
+						{
+							newLeafNode(this_ID_5, grammarAccess.getQualifiedRefAccess().getIDTerminalRuleCall_1_1_1_1());
+						}
+					)?
+				)
+			)*
+		)
 	)
 ;
 
-// Entry rule entryRuleRosNames
-entryRuleRosNames returns [String current=null]:
-	{ newCompositeNode(grammarAccess.getRosNamesRule()); }
-	iv_ruleRosNames=ruleRosNames
-	{ $current=$iv_ruleRosNames.current.getText(); }
+// Entry rule entryRuleExtensionBlock
+entryRuleExtensionBlock returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionBlockRule()); }
+	iv_ruleExtensionBlock=ruleExtensionBlock
+	{ $current=$iv_ruleExtensionBlock.current; }
 	EOF;
 
-// Rule RosNames
-ruleRosNames returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+// Rule ExtensionBlock
+ruleExtensionBlock returns [EObject current=null]
 @init {
 	enterRule();
 }
@@ -5332,26 +7208,818 @@ ruleRosNames returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken(
 	leaveRule();
 }:
 	(
-		this_ROS_CONVENTION_A_0=RULE_ROS_CONVENTION_A
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionBlockAccess().getExtensionBlockAction_0(),
+					$current);
+			}
+		)
+		otherlv_1=CommercialAt
 		{
-			$current.merge(this_ROS_CONVENTION_A_0);
+			newLeafNode(otherlv_1, grammarAccess.getExtensionBlockAccess().getCommercialAtKeyword_1());
+		}
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getExtensionBlockAccess().getNameExtensionBlockNameParserRuleCall_2_0());
+				}
+				lv_name_2_0=ruleExtensionBlockName
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getExtensionBlockRule());
+					}
+					set(
+						$current,
+						"name",
+						lv_name_2_0,
+						"de.fraunhofer.ipa.ros.Basics.ExtensionBlockName");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+		otherlv_3=Colon
+		{
+			newLeafNode(otherlv_3, grammarAccess.getExtensionBlockAccess().getColonKeyword_3());
+		}
+		(
+			(
+				this_BEGIN_4=RULE_BEGIN
+				{
+					newLeafNode(this_BEGIN_4, grammarAccess.getExtensionBlockAccess().getBEGINTerminalRuleCall_4_0_0());
+				}
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getExtensionBlockAccess().getEntriesExtensionEntryParserRuleCall_4_0_1_0());
+						}
+						lv_entries_5_0=ruleExtensionEntry
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getExtensionBlockRule());
+							}
+							add(
+								$current,
+								"entries",
+								lv_entries_5_0,
+								"de.fraunhofer.ipa.ros.Basics.ExtensionEntry");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)+
+				this_END_6=RULE_END
+				{
+					newLeafNode(this_END_6, grammarAccess.getExtensionBlockAccess().getENDTerminalRuleCall_4_0_2());
+				}
+			)
+			    |
+			(
+				otherlv_7=LeftCurlyBracket
+				{
+					newLeafNode(otherlv_7, grammarAccess.getExtensionBlockAccess().getLeftCurlyBracketKeyword_4_1_0());
+				}
+				(
+					(
+						(
+							{
+								newCompositeNode(grammarAccess.getExtensionBlockAccess().getEntriesExtensionEntryParserRuleCall_4_1_1_0_0());
+							}
+							lv_entries_8_0=ruleExtensionEntry
+							{
+								if ($current==null) {
+									$current = createModelElementForParent(grammarAccess.getExtensionBlockRule());
+								}
+								add(
+									$current,
+									"entries",
+									lv_entries_8_0,
+									"de.fraunhofer.ipa.ros.Basics.ExtensionEntry");
+								afterParserOrEnumRuleCall();
+							}
+						)
+					)
+					(
+						(
+							otherlv_9=Comma
+							{
+								newLeafNode(otherlv_9, grammarAccess.getExtensionBlockAccess().getCommaKeyword_4_1_1_1_0());
+							}
+						)?
+						(
+							(
+								{
+									newCompositeNode(grammarAccess.getExtensionBlockAccess().getEntriesExtensionEntryParserRuleCall_4_1_1_1_1_0());
+								}
+								lv_entries_10_0=ruleExtensionEntry
+								{
+									if ($current==null) {
+										$current = createModelElementForParent(grammarAccess.getExtensionBlockRule());
+									}
+									add(
+										$current,
+										"entries",
+										lv_entries_10_0,
+										"de.fraunhofer.ipa.ros.Basics.ExtensionEntry");
+									afterParserOrEnumRuleCall();
+								}
+							)
+						)
+					)*
+				)?
+				otherlv_11=RightCurlyBracket
+				{
+					newLeafNode(otherlv_11, grammarAccess.getExtensionBlockAccess().getRightCurlyBracketKeyword_4_1_2());
+				}
+			)
+		)?
+	)
+;
+
+// Entry rule entryRuleExtensionBlockName
+entryRuleExtensionBlockName returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionBlockNameRule()); }
+	iv_ruleExtensionBlockName=ruleExtensionBlockName
+	{ $current=$iv_ruleExtensionBlockName.current.getText(); }
+	EOF;
+
+// Rule ExtensionBlockName
+ruleExtensionBlockName returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		this_ID_0=RULE_ID
+		{
+			$current.merge(this_ID_0);
 		}
 		{
-			newLeafNode(this_ROS_CONVENTION_A_0, grammarAccess.getRosNamesAccess().getROS_CONVENTION_ATerminalRuleCall_0());
+			newLeafNode(this_ID_0, grammarAccess.getExtensionBlockNameAccess().getIDTerminalRuleCall_0());
+		}
+		(
+			kw=FullStop
+			{
+				$current.merge(kw);
+				newLeafNode(kw, grammarAccess.getExtensionBlockNameAccess().getFullStopKeyword_1_0());
+			}
+			this_ID_2=RULE_ID
+			{
+				$current.merge(this_ID_2);
+			}
+			{
+				newLeafNode(this_ID_2, grammarAccess.getExtensionBlockNameAccess().getIDTerminalRuleCall_1_1());
+			}
+		)*
+	)
+;
+
+// Entry rule entryRuleExtensionEntry
+entryRuleExtensionEntry returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionEntryRule()); }
+	iv_ruleExtensionEntry=ruleExtensionEntry
+	{ $current=$iv_ruleExtensionEntry.current; }
+	EOF;
+
+// Rule ExtensionEntry
+ruleExtensionEntry returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionEntryAccess().getExtensionEntryAction_0(),
+					$current);
+			}
+		)
+		(
+			(
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getExtensionEntryAccess().getKeyExtensionKeyParserRuleCall_1_0_0_0());
+						}
+						lv_key_1_0=ruleExtensionKey
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getExtensionEntryRule());
+							}
+							set(
+								$current,
+								"key",
+								lv_key_1_0,
+								"de.fraunhofer.ipa.ros.Ros.ExtensionKey");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+				otherlv_2=Colon
+				{
+					newLeafNode(otherlv_2, grammarAccess.getExtensionEntryAccess().getColonKeyword_1_0_1());
+				}
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getExtensionEntryAccess().getKeyExtensionColonKeyParserRuleCall_1_1_0());
+					}
+					lv_key_3_0=ruleExtensionColonKey
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getExtensionEntryRule());
+						}
+						set(
+							$current,
+							"key",
+							lv_key_3_0,
+							"de.fraunhofer.ipa.ros.Ros.ExtensionColonKey");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+			    |
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getExtensionEntryAccess().getKeyAddedKeywordNameParserRuleCall_1_2_0());
+					}
+					lv_key_4_0=ruleAddedKeywordName
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getExtensionEntryRule());
+						}
+						set(
+							$current,
+							"key",
+							lv_key_4_0,
+							"de.fraunhofer.ipa.ros.Ros.AddedKeywordName");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+		)
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getExtensionEntryAccess().getValueExtensionValueParserRuleCall_2_0());
+				}
+				lv_value_5_0=ruleExtensionValue
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getExtensionEntryRule());
+					}
+					set(
+						$current,
+						"value",
+						lv_value_5_0,
+						"de.fraunhofer.ipa.ros.Basics.ExtensionValue");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+	)
+;
+
+// Entry rule entryRuleExtensionValue
+entryRuleExtensionValue returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionValueRule()); }
+	iv_ruleExtensionValue=ruleExtensionValue
+	{ $current=$iv_ruleExtensionValue.current; }
+	EOF;
+
+// Rule ExtensionValue
+ruleExtensionValue returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		{
+			newCompositeNode(grammarAccess.getExtensionValueAccess().getExtensionListValueParserRuleCall_0());
+		}
+		this_ExtensionListValue_0=ruleExtensionListValue
+		{
+			$current = $this_ExtensionListValue_0.current;
+			afterParserOrEnumRuleCall();
 		}
 		    |
-		this_ID_1=RULE_ID
 		{
-			$current.merge(this_ID_1);
+			newCompositeNode(grammarAccess.getExtensionValueAccess().getExtensionBraceMapValueParserRuleCall_1());
 		}
+		this_ExtensionBraceMapValue_1=ruleExtensionBraceMapValue
 		{
-			newLeafNode(this_ID_1, grammarAccess.getRosNamesAccess().getIDTerminalRuleCall_1());
+			$current = $this_ExtensionBraceMapValue_1.current;
+			afterParserOrEnumRuleCall();
 		}
 		    |
-		kw=Node
 		{
-			$current.merge(kw);
-			newLeafNode(kw, grammarAccess.getRosNamesAccess().getNodeKeyword_2());
+			newCompositeNode(grammarAccess.getExtensionValueAccess().getExtensionIndentedMapValueParserRuleCall_2());
 		}
+		this_ExtensionIndentedMapValue_2=ruleExtensionIndentedMapValue
+		{
+			$current = $this_ExtensionIndentedMapValue_2.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getExtensionValueAccess().getExtensionRefValueParserRuleCall_3());
+		}
+		this_ExtensionRefValue_3=ruleExtensionRefValue
+		{
+			$current = $this_ExtensionRefValue_3.current;
+			afterParserOrEnumRuleCall();
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getExtensionValueAccess().getExtensionScalarValueParserRuleCall_4());
+		}
+		this_ExtensionScalarValue_4=ruleExtensionScalarValue
+		{
+			$current = $this_ExtensionScalarValue_4.current;
+			afterParserOrEnumRuleCall();
+		}
+	)
+;
+
+// Entry rule entryRuleExtensionListValue
+entryRuleExtensionListValue returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionListValueRule()); }
+	iv_ruleExtensionListValue=ruleExtensionListValue
+	{ $current=$iv_ruleExtensionListValue.current; }
+	EOF;
+
+// Rule ExtensionListValue
+ruleExtensionListValue returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionListValueAccess().getExtensionListValueAction_0(),
+					$current);
+			}
+		)
+		otherlv_1=LeftSquareBracket
+		{
+			newLeafNode(otherlv_1, grammarAccess.getExtensionListValueAccess().getLeftSquareBracketKeyword_1());
+		}
+		(
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getExtensionListValueAccess().getItemsExtensionValueParserRuleCall_2_0_0());
+					}
+					lv_items_2_0=ruleExtensionValue
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getExtensionListValueRule());
+						}
+						add(
+							$current,
+							"items",
+							lv_items_2_0,
+							"de.fraunhofer.ipa.ros.Basics.ExtensionValue");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+			(
+				(
+					otherlv_3=Comma
+					{
+						newLeafNode(otherlv_3, grammarAccess.getExtensionListValueAccess().getCommaKeyword_2_1_0());
+					}
+				)?
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getExtensionListValueAccess().getItemsExtensionValueParserRuleCall_2_1_1_0());
+						}
+						lv_items_4_0=ruleExtensionValue
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getExtensionListValueRule());
+							}
+							add(
+								$current,
+								"items",
+								lv_items_4_0,
+								"de.fraunhofer.ipa.ros.Basics.ExtensionValue");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+			)*
+		)?
+		otherlv_5=RightSquareBracket
+		{
+			newLeafNode(otherlv_5, grammarAccess.getExtensionListValueAccess().getRightSquareBracketKeyword_3());
+		}
+	)
+;
+
+// Entry rule entryRuleExtensionBraceMapValue
+entryRuleExtensionBraceMapValue returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionBraceMapValueRule()); }
+	iv_ruleExtensionBraceMapValue=ruleExtensionBraceMapValue
+	{ $current=$iv_ruleExtensionBraceMapValue.current; }
+	EOF;
+
+// Rule ExtensionBraceMapValue
+ruleExtensionBraceMapValue returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionBraceMapValueAccess().getExtensionMapValueAction_0(),
+					$current);
+			}
+		)
+		otherlv_1=LeftCurlyBracket
+		{
+			newLeafNode(otherlv_1, grammarAccess.getExtensionBraceMapValueAccess().getLeftCurlyBracketKeyword_1());
+		}
+		(
+			(
+				(
+					{
+						newCompositeNode(grammarAccess.getExtensionBraceMapValueAccess().getEntriesExtensionEntryParserRuleCall_2_0_0());
+					}
+					lv_entries_2_0=ruleExtensionEntry
+					{
+						if ($current==null) {
+							$current = createModelElementForParent(grammarAccess.getExtensionBraceMapValueRule());
+						}
+						add(
+							$current,
+							"entries",
+							lv_entries_2_0,
+							"de.fraunhofer.ipa.ros.Basics.ExtensionEntry");
+						afterParserOrEnumRuleCall();
+					}
+				)
+			)
+			(
+				(
+					otherlv_3=Comma
+					{
+						newLeafNode(otherlv_3, grammarAccess.getExtensionBraceMapValueAccess().getCommaKeyword_2_1_0());
+					}
+				)?
+				(
+					(
+						{
+							newCompositeNode(grammarAccess.getExtensionBraceMapValueAccess().getEntriesExtensionEntryParserRuleCall_2_1_1_0());
+						}
+						lv_entries_4_0=ruleExtensionEntry
+						{
+							if ($current==null) {
+								$current = createModelElementForParent(grammarAccess.getExtensionBraceMapValueRule());
+							}
+							add(
+								$current,
+								"entries",
+								lv_entries_4_0,
+								"de.fraunhofer.ipa.ros.Basics.ExtensionEntry");
+							afterParserOrEnumRuleCall();
+						}
+					)
+				)
+			)*
+		)?
+		otherlv_5=RightCurlyBracket
+		{
+			newLeafNode(otherlv_5, grammarAccess.getExtensionBraceMapValueAccess().getRightCurlyBracketKeyword_3());
+		}
+	)
+;
+
+// Entry rule entryRuleExtensionIndentedMapValue
+entryRuleExtensionIndentedMapValue returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionIndentedMapValueRule()); }
+	iv_ruleExtensionIndentedMapValue=ruleExtensionIndentedMapValue
+	{ $current=$iv_ruleExtensionIndentedMapValue.current; }
+	EOF;
+
+// Rule ExtensionIndentedMapValue
+ruleExtensionIndentedMapValue returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionIndentedMapValueAccess().getExtensionMapValueAction_0(),
+					$current);
+			}
+		)
+		this_BEGIN_1=RULE_BEGIN
+		{
+			newLeafNode(this_BEGIN_1, grammarAccess.getExtensionIndentedMapValueAccess().getBEGINTerminalRuleCall_1());
+		}
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getExtensionIndentedMapValueAccess().getEntriesExtensionEntryParserRuleCall_2_0());
+				}
+				lv_entries_2_0=ruleExtensionEntry
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getExtensionIndentedMapValueRule());
+					}
+					add(
+						$current,
+						"entries",
+						lv_entries_2_0,
+						"de.fraunhofer.ipa.ros.Basics.ExtensionEntry");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)+
+		this_END_3=RULE_END
+		{
+			newLeafNode(this_END_3, grammarAccess.getExtensionIndentedMapValueAccess().getENDTerminalRuleCall_3());
+		}
+	)
+;
+
+// Entry rule entryRuleExtensionRefValue
+entryRuleExtensionRefValue returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionRefValueRule()); }
+	iv_ruleExtensionRefValue=ruleExtensionRefValue
+	{ $current=$iv_ruleExtensionRefValue.current; }
+	EOF;
+
+// Rule ExtensionRefValue
+ruleExtensionRefValue returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionRefValueAccess().getExtensionRefValueAction_0(),
+					$current);
+			}
+		)
+		(
+			(
+				(
+					lv_refKind_1_1=Pub
+					{
+						newLeafNode(lv_refKind_1_1, grammarAccess.getExtensionRefValueAccess().getRefKindPubKeyword_1_0_0());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_1, null);
+					}
+					    |
+					lv_refKind_1_2=Sub
+					{
+						newLeafNode(lv_refKind_1_2, grammarAccess.getExtensionRefValueAccess().getRefKindSubKeyword_1_0_1());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_2, null);
+					}
+					    |
+					lv_refKind_1_3=Ss
+					{
+						newLeafNode(lv_refKind_1_3, grammarAccess.getExtensionRefValueAccess().getRefKindSsKeyword_1_0_2());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_3, null);
+					}
+					    |
+					lv_refKind_1_4=Sc
+					{
+						newLeafNode(lv_refKind_1_4, grammarAccess.getExtensionRefValueAccess().getRefKindScKeyword_1_0_3());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_4, null);
+					}
+					    |
+					lv_refKind_1_5=As
+					{
+						newLeafNode(lv_refKind_1_5, grammarAccess.getExtensionRefValueAccess().getRefKindAsKeyword_1_0_4());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_5, null);
+					}
+					    |
+					lv_refKind_1_6=Ac
+					{
+						newLeafNode(lv_refKind_1_6, grammarAccess.getExtensionRefValueAccess().getRefKindAcKeyword_1_0_5());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_6, null);
+					}
+					    |
+					lv_refKind_1_7=Param
+					{
+						newLeafNode(lv_refKind_1_7, grammarAccess.getExtensionRefValueAccess().getRefKindParamKeyword_1_0_6());
+					}
+					{
+						if ($current==null) {
+							$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+						}
+						setWithLastConsumed($current, "refKind", lv_refKind_1_7, null);
+					}
+				)
+			)
+		)
+		(
+			(
+				{
+					if ($current==null) {
+						$current = createModelElement(grammarAccess.getExtensionRefValueRule());
+					}
+				}
+				{
+					newCompositeNode(grammarAccess.getExtensionRefValueAccess().getTargetEObjectCrossReference_2_0());
+				}
+				ruleEString
+				{
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+	)
+;
+
+// Entry rule entryRuleExtensionScalarValue
+entryRuleExtensionScalarValue returns [EObject current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionScalarValueRule()); }
+	iv_ruleExtensionScalarValue=ruleExtensionScalarValue
+	{ $current=$iv_ruleExtensionScalarValue.current; }
+	EOF;
+
+// Rule ExtensionScalarValue
+ruleExtensionScalarValue returns [EObject current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			{
+				$current = forceCreateModelElement(
+					grammarAccess.getExtensionScalarValueAccess().getExtensionScalarValueAction_0(),
+					$current);
+			}
+		)
+		(
+			(
+				{
+					newCompositeNode(grammarAccess.getExtensionScalarValueAccess().getValueExtensionScalarLiteralParserRuleCall_1_0());
+				}
+				lv_value_1_0=ruleExtensionScalarLiteral
+				{
+					if ($current==null) {
+						$current = createModelElementForParent(grammarAccess.getExtensionScalarValueRule());
+					}
+					set(
+						$current,
+						"value",
+						lv_value_1_0,
+						"de.fraunhofer.ipa.ros.Basics.ExtensionScalarLiteral");
+					afterParserOrEnumRuleCall();
+				}
+			)
+		)
+	)
+;
+
+// Entry rule entryRuleExtensionScalarLiteral
+entryRuleExtensionScalarLiteral returns [String current=null]:
+	{ newCompositeNode(grammarAccess.getExtensionScalarLiteralRule()); }
+	iv_ruleExtensionScalarLiteral=ruleExtensionScalarLiteral
+	{ $current=$iv_ruleExtensionScalarLiteral.current.getText(); }
+	EOF;
+
+// Rule ExtensionScalarLiteral
+ruleExtensionScalarLiteral returns [AntlrDatatypeRuleToken current=new AntlrDatatypeRuleToken()]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		this_BOOLEAN_0=RULE_BOOLEAN
+		{
+			$current.merge(this_BOOLEAN_0);
+		}
+		{
+			newLeafNode(this_BOOLEAN_0, grammarAccess.getExtensionScalarLiteralAccess().getBOOLEANTerminalRuleCall_0());
+		}
+		    |
+		this_DOUBLE_1=RULE_DOUBLE
+		{
+			$current.merge(this_DOUBLE_1);
+		}
+		{
+			newLeafNode(this_DOUBLE_1, grammarAccess.getExtensionScalarLiteralAccess().getDOUBLETerminalRuleCall_1());
+		}
+		    |
+		this_DECINT_2=RULE_DECINT
+		{
+			$current.merge(this_DECINT_2);
+		}
+		{
+			newLeafNode(this_DECINT_2, grammarAccess.getExtensionScalarLiteralAccess().getDECINTTerminalRuleCall_2());
+		}
+		    |
+		this_INT_3=RULE_INT
+		{
+			$current.merge(this_INT_3);
+		}
+		{
+			newLeafNode(this_INT_3, grammarAccess.getExtensionScalarLiteralAccess().getINTTerminalRuleCall_3());
+		}
+		    |
+		{
+			newCompositeNode(grammarAccess.getExtensionScalarLiteralAccess().getExtensionKeyParserRuleCall_4());
+		}
+		this_ExtensionKey_4=ruleExtensionKey
+		{
+			$current.merge(this_ExtensionKey_4);
+		}
+		{
+			afterParserOrEnumRuleCall();
+		}
+	)
+;
+
+// Rule PluginSlotValueFormat
+rulePluginSlotValueFormat returns [Enumerator current=null]
+@init {
+	enterRule();
+}
+@after {
+	leaveRule();
+}:
+	(
+		(
+			enumLiteral_0=Class
+			{
+				$current = grammarAccess.getPluginSlotValueFormatAccess().getCLASSEnumLiteralDeclaration_0().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_0, grammarAccess.getPluginSlotValueFormatAccess().getCLASSEnumLiteralDeclaration_0());
+			}
+		)
+		    |
+		(
+			enumLiteral_1=Library
+			{
+				$current = grammarAccess.getPluginSlotValueFormatAccess().getLIBRARYEnumLiteralDeclaration_1().getEnumLiteral().getInstance();
+				newLeafNode(enumLiteral_1, grammarAccess.getPluginSlotValueFormatAccess().getLIBRARYEnumLiteralDeclaration_1());
+			}
+		)
 	)
 ;

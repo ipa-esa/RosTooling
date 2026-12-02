@@ -19,11 +19,21 @@ GlobalNamespace : 'GlobalNamespace';
 
 ParameterAny : 'ParameterAny';
 
+Pluginbases : 'pluginbases:';
+
+Pluginslots : 'pluginslots:';
+
+Implements : 'implements:';
+
+Active_in : 'active_in:';
+
+Lifecycle : 'lifecycle:';
+
+Parameter : 'parameter:';
+
 GraphName : 'GraphName';
 
-Float32_1 : 'float32[]';
-
-Float64_1 : 'float64[]';
+Multiple : 'multiple:';
 
 Default : 'default:';
 
@@ -31,13 +41,7 @@ Duration : 'duration';
 
 Feedback : 'feedback';
 
-String_2 : 'string[]';
-
-Uint16_1 : 'uint16[]';
-
-Uint32_1 : 'uint32[]';
-
-Uint64_1 : 'uint64[]';
+Plugins : 'plugins:';
 
 Boolean : 'Boolean';
 
@@ -47,17 +51,17 @@ Float32 : 'float32';
 
 Float64 : 'float64';
 
-Int16_1 : 'int16[]';
+Format : 'format:';
 
-Int32_1 : 'int32[]';
+Header_1 : 'header:';
 
-Int64_1 : 'int64[]';
+Loader : 'loader:';
 
 Message : 'message';
 
-Service : 'service';
+Param : 'param->';
 
-Uint8_1 : 'uint8[]';
+Service : 'service';
 
 Base64 : 'Base64';
 
@@ -71,15 +75,11 @@ Struct : 'Struct';
 
 Action : 'action';
 
-Bool_1 : 'bool[]';
-
-Byte_1 : 'byte[]';
-
-Char_1 : 'char[]';
-
-Int8_1 : 'int8[]';
+Class : 'class:';
 
 Result : 'result';
+
+Slots : 'slots:';
 
 String_1 : 'string';
 
@@ -93,11 +93,17 @@ Value_1 : 'value:';
 
 Array : 'Array';
 
+Base : 'base:';
+
 Int16 : 'int16';
 
 Int32 : 'int32';
 
 Int64 : 'int64';
+
+Pub : 'pub->';
+
+Sub : 'sub->';
 
 Type_1 : 'type:';
 
@@ -108,6 +114,10 @@ Value : 'value';
 Date : 'Date';
 
 List : 'List';
+
+Ac : 'ac->';
+
+As : 'as->';
 
 Bool : 'bool';
 
@@ -123,6 +133,10 @@ Name : 'name';
 
 Node : 'node';
 
+Sc : 'sc->';
+
+Ss : 'ss->';
+
 Time : 'time';
 
 Type : 'type';
@@ -131,15 +145,23 @@ Any : 'Any';
 
 Ns : 'ns:';
 
-LeftSquareBracketRightSquareBracket : '[]';
+LessThanSignEqualsSign : '<=';
 
 Comma : ',';
 
+FullStop : '.';
+
 Colon : ':';
+
+CommercialAt : '@';
 
 LeftSquareBracket : '[';
 
 RightSquareBracket : ']';
+
+LeftCurlyBracket : '{';
+
+RightCurlyBracket : '}';
 
 fragment RULE_DIGIT : '0'..'9';
 
@@ -177,7 +199,7 @@ RULE_ROS_CONVENTION_PARAM : ('/' RULE_STRING|RULE_STRING '/'|'~' RULE_STRING)*;
 
 RULE_ID : '^'? ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
 
-fragment RULE_INT : ('0'..'9')+;
+RULE_INT : ('0'..'9')+;
 
 RULE_STRING : ('"' ('\\' .|~(('\\'|'"')))* '"'|'\'' ('\\' .|~(('\\'|'\'')))* '\'');
 

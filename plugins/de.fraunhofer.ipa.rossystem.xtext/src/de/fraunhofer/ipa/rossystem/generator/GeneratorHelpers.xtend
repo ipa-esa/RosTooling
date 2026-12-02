@@ -1,6 +1,9 @@
 package de.fraunhofer.ipa.rossystem.generator
 
+import de.fraunhofer.ipa.ros.plugin.model.PluginBases
+import de.fraunhofer.ipa.rossystem.scoping.RosSystemScopeProvider
 import java.util.ArrayList
+import java.util.LinkedHashSet
 import java.util.List
 import java.util.HashSet
 import java.util.Set
@@ -8,9 +11,21 @@ import ros.Artifact
 import ros.Node
 import ros.Package
 import ros.Parameter
+import ros.ParameterAnyType
+import ros.ParameterArrayType
+import ros.ParameterBase64Type
+import ros.ParameterBooleanType
+import ros.ParameterDateType
+import ros.ParameterDoubleType
+import ros.ParameterIntegerType
+import ros.ParameterListType
 import ros.ParameterValue
+import system.LaunchArgument
 import ros.ParameterStringType
 import ros.ParameterString
+import ros.Plugin
+import ros.PluginSlot
+import ros.PluginSlotValueFormat
 import ros.impl.AmentPackageImpl
 import system.Process
 import system.RosParameter
@@ -55,6 +70,25 @@ class GeneratorHelpers {
 
     def void init_pkg(){
         PackageSet=false
+    }
+
+    /**
+     * File name (without directory) of the ROS 2 parameter file of a node. A node in a namespace gets
+     * {@code <namespace>_<name>.yaml} so that same-named nodes in different namespaces do not collide;
+     * the writer and the launch file both use this, so they always agree.
+     */
+    def String parameterFileName(RosNode component) {
+        val ns = removeLeadingSlash(component.namespace)
+        return (if (ns.nullOrEmpty) "" else ns.replace("/", "_") + "_") + component.name + ".yaml"
+    }
+
+    /**
+     * Top key of the node in its ROS 2 parameter file: the fully qualified node name. A bare name only
+     * matches a node in the root namespace.
+     */
+    def String parameterFileNodeKey(RosNode component) {
+        val ns = removeLeadingSlash(component.namespace)
+        return if (ns.nullOrEmpty) component.name else "/" + ns + "/" + component.name
     }
 
     def boolean generate_yaml(RosNode component){
@@ -105,12 +139,39 @@ class GeneratorHelpers {
         return false
     }
 
+    /**
+     * The value a system parameter starts with: its {@code value:}, else the {@code default:} of its
+     * type (a parameter that states only a default used to start empty).
+     */
+    def ParameterValue effectiveParameterValue(Parameter param) {
+        if (param === null) {
+            return null
+        }
+        if (param.value !== null) {
+            return param.value
+        }
+        val t = param.type
+        switch (t) {
+            ParameterBooleanType: t.getDefault()
+            ParameterIntegerType: t.getDefault()
+            ParameterStringType: t.getDefault()
+            ParameterDoubleType: t.getDefault()
+            ParameterArrayType: t.getDefault()
+            ParameterListType: t.getDefault()
+            ParameterDateType: t.getDefault()
+            ParameterBase64Type: t.getDefault()
+            ParameterAnyType: t.getDefault()
+            default: null
+        }
+    }
+
     def boolean isSubstitutionParameter(Parameter param) {
-        if (param === null || param.value === null) {
+        val value = effectiveParameterValue(param)
+        if (param === null || value === null) {
             return false
         }
-        if (param.value instanceof ParameterString || param.value instanceof ParameterStringImpl || param.value.eClass.name.contains("ParameterString")) {
-            val strVal = get_param_value(param.value, param.name)
+        if (value instanceof ParameterString || value instanceof ParameterStringImpl || value.eClass.name.contains("ParameterString")) {
+            val strVal = get_param_value(value, param.name)
             if (strVal !== null && strVal.contains("$(")) {
                 return true
             }
@@ -326,6 +387,38 @@ class GeneratorHelpers {
         return subSystemsList
     }
 
+    /** True when an included fromFile: subsystem states launchArguments:. */
+    def boolean hasLaunchArguments(System system) {
+        return getSubsystems(system).exists[!fromFile.nullOrEmpty && !launchArguments.empty]
+    }
+
+    def boolean hasLaunchArgumentSubstitutions(System system) {
+        return getSubsystems(system).exists[subsystem |
+            !subsystem.fromFile.nullOrEmpty
+                && getOwnLaunchArguments(system, subsystem).exists[value !== null && value.contains("$(")]
+        ]
+    }
+
+    /**
+     * The launchArguments: of an included subsystem that apply in this launch file. A parameter of the
+     * including system with the same name that is forwarded to the subsystem takes their place.
+     */
+    def List<LaunchArgument> getOwnLaunchArguments(System system, System subsystem) {
+        return subsystem.launchArguments.filter[argument |
+            !(system.parameter.exists[(it as ros.Parameter).name == argument.name]
+                && subsystem_references_parameter(subsystem, argument.name))
+        ].toList
+    }
+
+    /** A launch argument value as Python: a string, or substitutions evaluated at launch time. */
+    def String compile_launch_argument_value(LaunchArgument argument) {
+        val value = argument.value ?: ""
+        if (value.contains("$(")) {
+            return "parse_substitution(\"" + escapePythonString(value) + "\")"
+        }
+        return "\"" + escapePythonString(value) + "\""
+    }
+
     def boolean subsystem_references_parameter(System subsystem_system, String param_name) {
         if (subsystem_system !== null && subsystem_system.components !== null) {
             for (component : subsystem_system.components) {
@@ -473,8 +566,14 @@ class GeneratorHelpers {
                 init_pkg()
                 node = component as RosNode
                 Pkg = node.compile_pkg.toString()
-                if (!PkgsList.contains(Pkg)){
+                if (!Pkg.nullOrEmpty && !PkgsList.contains(Pkg)){
                     PkgsList.add(Pkg)
+                }
+                for (pl : RosSystemScopeProvider.attachedPlugins(node)) {
+                    val CharSequence plPkg = getPluginPackageName(pl)
+                    if (plPkg !== null && plPkg.length > 0 && !PkgsList.contains(plPkg)) {
+                        PkgsList.add(plPkg)
+                    }
                 }
            }
            for (component: getSubsystems(rossystem)){
@@ -607,6 +706,93 @@ class GeneratorHelpers {
     def getPackage_node (Node node){
         package_impl = node.eContainer.eContainer as AmentPackageImpl;
         return package_impl;
+    }
+
+    static class SlotParamEntry {
+        public val String paramName
+        public val List<String> values
+        public val boolean array
+
+        new(String paramName, List<String> values, boolean array) {
+            this.paramName = paramName
+            this.values = values
+            this.array = array
+        }
+    }
+
+    def String getPluginPackageName(Plugin plugin) {
+        if (plugin?.eContainer?.eContainer instanceof Package) {
+            return (plugin.eContainer.eContainer as Package).name?.toLowerCase
+        }
+        return null
+    }
+
+    /**
+     * Resolves auto-populated parameter entries for host {@link PluginSlot}s strictly from the
+     * {@code .ros2}/{@code .rossystem} model:
+     * <ul>
+     *   <li>Each slot takes the plugins attached to it under {@code slots:}, or its {@code default:}.</li>
+     *   <li>{@code format: class} (default) emits {@code pkg::Plugin}; {@code format: library}
+     *       emits the owning {@link Artifact} name deduplicated in attachment order.</li>
+     * </ul>
+     *
+     * <p>Known limits (out of scope for core slot emission):
+     * <ul>
+     *   <li>Plain upstream {@code TreeExecutionServer} expects {@code package_name/subfolder}
+     *       entries in its {@code plugins} parameter, which users configure explicitly in
+     *       {@code .rossystem} {@code parameters:}.</li>
+     *   <li>Nav2-style nested {@code <name>.plugin} parameter maps are out of scope.</li>
+     * </ul>
+     */
+    def List<SlotParamEntry> getSlotParameterEntries(RosNode component) {
+        val result = new ArrayList<SlotParamEntry>()
+        if (component === null || component.from === null || component.from.pluginSlots.empty) {
+            return result
+        }
+        if (component.slots.forall[plugins.empty] && !component.from.pluginSlots.exists[defaultPlugin !== null]) {
+            return result
+        }
+
+        val explicitParamNames = new HashSet<String>()
+        if (component.rosparameters !== null) {
+            for (rp : component.rosparameters) {
+                if (rp.from !== null && rp.from.name !== null) {
+                    explicitParamNames.add(rp.from.name)
+                } else if (rp.name !== null) {
+                    explicitParamNames.add(rp.name)
+                }
+            }
+        }
+
+        for (PluginSlot slot : component.from.pluginSlots) {
+            val paramName = slot.parameter
+            if (paramName !== null && !paramName.empty && !explicitParamNames.contains(paramName)) {
+                val matchedSet = new LinkedHashSet<String>()
+                for (attachment : component.slots.filter[it.slot === slot]) {
+                    for (Plugin pl : attachment.plugins) {
+                        if (!pl.eIsProxy) {
+                            matchedSet.add(resolveSlotValueForPlugin(pl, slot))
+                        }
+                    }
+                }
+                val matchedValues = new ArrayList<String>(matchedSet)
+                if (matchedValues.empty && slot.defaultPlugin !== null && !slot.defaultPlugin.eIsProxy) {
+                    matchedValues.add(resolveSlotValueForPlugin(slot.defaultPlugin, slot))
+                }
+                if (!matchedValues.empty) {
+                    result.add(new SlotParamEntry(paramName, matchedValues, slot.multiple))
+                }
+            }
+        }
+        return result
+    }
+
+    def private String resolveSlotValueForPlugin(Plugin plugin, PluginSlot slot) {
+        return PluginBases.slotValue(plugin, slot)
+    }
+
+    def boolean hasAutoSlotParameters(RosNode component) {
+        return !getSlotParameterEntries(component).empty
     }
     def static String removeLeadingSlash(String input) {
         if (input !== null && input.startsWith("/")) {

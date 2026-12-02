@@ -15,6 +15,8 @@ RelativeNamespace : 'RelativeNamespace';
 
 PrivateNamespace : 'PrivateNamespace';
 
+LaunchArguments : 'launchArguments:';
+
 GlobalNamespace : 'GlobalNamespace';
 
 ParameterAny : 'ParameterAny';
@@ -33,10 +35,6 @@ Processes : 'processes:';
 
 GraphName : 'GraphName';
 
-Float32_1 : 'float32[]';
-
-Float64_1 : 'float64[]';
-
 FromFile : 'fromFile:';
 
 Default : 'default:';
@@ -45,15 +43,7 @@ Duration : 'duration';
 
 Feedback : 'feedback';
 
-String_2 : 'string[]';
-
 Threads : 'threads:';
-
-Uint16_1 : 'uint16[]';
-
-Uint32_1 : 'uint32[]';
-
-Uint64_1 : 'uint64[]';
 
 Boolean : 'Boolean';
 
@@ -63,17 +53,11 @@ Float32 : 'float32';
 
 Float64 : 'float64';
 
-Int16_1 : 'int16[]';
-
-Int32_1 : 'int32[]';
-
-Int64_1 : 'int64[]';
-
 Message : 'message';
 
-Service : 'service';
+Param : 'param->';
 
-Uint8_1 : 'uint8[]';
+Service : 'service';
 
 Base64 : 'Base64';
 
@@ -87,17 +71,11 @@ Struct : 'Struct';
 
 Action : 'action';
 
-Bool_1 : 'bool[]';
-
-Byte_1 : 'byte[]';
-
-Char_1 : 'char[]';
-
-Int8_1 : 'int8[]';
-
 Nodes : 'nodes:';
 
 Result : 'result';
+
+Slots : 'slots:';
 
 String_1 : 'string';
 
@@ -163,17 +141,25 @@ Any : 'Any';
 
 Ns : 'ns:';
 
-LeftSquareBracketRightSquareBracket : '[]';
+LessThanSignEqualsSign : '<=';
 
 Comma : ',';
 
 HyphenMinus : '-';
 
+FullStop : '.';
+
 Colon : ':';
+
+CommercialAt : '@';
 
 LeftSquareBracket : '[';
 
 RightSquareBracket : ']';
+
+LeftCurlyBracket : '{';
+
+RightCurlyBracket : '}';
 
 fragment RULE_DIGIT : '0'..'9';
 
@@ -211,7 +197,7 @@ RULE_ROS_CONVENTION_PARAM : ('/' RULE_STRING|RULE_STRING '/'|'~' RULE_STRING)*;
 
 RULE_ID : '^'? ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
 
-fragment RULE_INT : ('0'..'9')+;
+RULE_INT : ('0'..'9')+;
 
 RULE_STRING : ('"' ('\\' .|~(('\\'|'"')))* '"'|'\'' ('\\' .|~(('\\'|'\'')))* '\'');
 

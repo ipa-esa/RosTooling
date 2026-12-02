@@ -28,6 +28,8 @@ public class SetRosTextEditsAction extends ResponseAction {
     private String baseText;
     private String newText;
     private List<RosTextEdit> edits = new ArrayList<>();
+    /** Syntax errors of {@code newText}; a client that writes files must not write a text that has any. */
+    private List<String> syntaxErrors = new ArrayList<>();
 
     public SetRosTextEditsAction() {
         super(KIND);
@@ -49,4 +51,6 @@ public class SetRosTextEditsAction extends ResponseAction {
     public void setNewText(final String newText) { this.newText = newText; }
     public List<RosTextEdit> getEdits() { return edits; }
     public void setEdits(final List<RosTextEdit> edits) { this.edits = edits; }
+    public List<String> getSyntaxErrors() { return syntaxErrors; }
+    public void setSyntaxErrors(final List<String> syntaxErrors) { this.syntaxErrors = syntaxErrors; }
 }

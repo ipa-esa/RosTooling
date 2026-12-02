@@ -40,7 +40,7 @@ RosParamNames returns ecore::EString:
 
 Parameter returns Parameter:
     {Parameter}
-        name=EString':'
+        (name=EString':' | name=AddedKeywordName)
         BEGIN
         ('ns:' namespace=Namespace)?
         'type:' type=ParameterType
@@ -155,7 +155,7 @@ ParameterDate returns ParameterDate:
 
 
 ParameterStructMember returns ParameterStructMember:
-    name=EString':'value=ParameterValue;
+    (name=EString':' | name=AddedKeywordName) value=ParameterValue;
 
 
 ParameterStructTypeMember returns ParameterStructTypeMember:
@@ -180,7 +180,9 @@ terminal HOUR: ('0'..'1')('0'..'9') | ('2')('0'..'3');
 terminal MIN_SEC:('0'..'5')('0'..'9');
 terminal DATE_TIME: YEAR'-'MONTH'-'DAY'T'HOUR':'MIN_SEC':'MIN_SEC;
 
-Base64Binary returns type::Base64Binary:
+// The value is the binary literal as written ("0b01000001"), kept as text: the data type this used
+// to return (XML Base64Binary) accepts base64 text only, so every "0b..." literal was rejected.
+Base64Binary returns ecore::EString:
     BINARY ;
 
 boolean0 returns type::Boolean:
@@ -207,10 +209,23 @@ terminal MESSAGE_ASIGMENT:
     ((ID|STRING)'='(ID|STRING|INT|'-'INT))
 ;
 
+// A field type. "T[N]" is an array of exactly N elements, "T[<=N]" one of at most N, for any
+// scalar element type; "T[]" is the unbounded array, with a class of its own per element type.
+// A bracket is always the two tokens "[" and "]": there is no keyword that includes it, so
+// "int32[3]", "int32 [3]" and "int32[]" all lex as the type followed by brackets.
 AbstractType returns primitives::AbstractType:
-    bool | int8 | uint8 | int16 | uint16 | int32 | uint32 | int64 | uint64 | float32 | float64 | string0 | byte | time | duration | Header |
+    ScalarType ({primitives::SizedArray.element=current} '[' (bounded?='<=')? size=ArraySize ']')? |
     boolArray | int8Array | uint8Array | int16Array | uint16Array | int32Array | uint32Array | int64Array | uint64Array | float32Array | float64Array | string0Array | byteArray |
-    SpecBaseRef | ArraySpecRef | char | charArray;
+    ArraySpecRef | charArray;
+
+// DECINT is the only integer terminal the lexer produces here; referencing DIGIT or INT would turn
+// those into tokens of their own that take single digits away from DECINT everywhere.
+ArraySize returns ecore::EInt:
+    DECINT;
+
+ScalarType returns primitives::AbstractType:
+    bool | int8 | uint8 | int16 | uint16 | int32 | uint32 | int64 | uint64 | float32 | float64 | string0 | byte | time | duration | Header |
+    SpecBaseRef | char;
 
 
 bool returns primitives::bool:
@@ -295,70 +310,70 @@ duration returns primitives::duration:
 
 boolArray returns primitives::boolArray:
     {primitives::boolArray}
-    'bool[]'
+    'bool' '[' ']'
     ;
 
 int8Array returns primitives::int8Array:
     {primitives::int8Array}
-    'int8[]'
+    'int8' '[' ']'
     ;
 
 uint8Array returns primitives::uint8Array:
     {primitives::uint8Array}
-    'uint8[]'
+    'uint8' '[' ']'
     ;
 
 int16Array returns primitives::int16Array:
     {primitives::int16Array}
-    'int16[]'
+    'int16' '[' ']'
     ;
 
 uint16Array returns primitives::uint16Array:
     {primitives::uint16Array}
-    'uint16[]'
+    'uint16' '[' ']'
     ;
 
 int32Array returns primitives::int32Array:
     {primitives::int32Array}
-    'int32[]'
+    'int32' '[' ']'
     ;
 
 uint32Array returns primitives::uint32Array:
     {primitives::uint32Array}
-    'uint32[]'
+    'uint32' '[' ']'
     ;
 
 int64Array returns primitives::int64Array:
     {primitives::int64Array}
-    'int64[]'
+    'int64' '[' ']'
     ;
 
 uint64Array returns primitives::uint64Array:
     {primitives::uint64Array}
-    'uint64[]'
+    'uint64' '[' ']'
     ;
 
 float32Array returns primitives::float32Array:
     {primitives::float32Array}
-    'float32[]'
+    'float32' '[' ']'
     ;
 
 float64Array returns primitives::float64Array:
     {primitives::float64Array}
-    'float64[]'
+    'float64' '[' ']'
     ;
 
 string0Array returns primitives::stringArray:
     {primitives::stringArray}
-    'string[]'
+    'string' '[' ']'
     ;
 byteArray returns primitives::ByteArray:
     {primitives::ByteArray}
-    'byte[]'
+    'byte' '[' ']'
     ;
 charArray returns primitives::charArray:
     {primitives::charArray}
-    'char[]'
+    'char' '[' ']'
     ;
 
 Header returns primitives::Header:
@@ -371,7 +386,7 @@ SpecBaseRef returns TopicSpecMsgRef:
 ;
 
 ArraySpecRef returns ArrayTopicSpecMsgRef:
-    Reference=[TopicSpec|EString]'[]'
+    Reference=[TopicSpec|EString] '[' ']'
 ;
 
 KEYWORD: 'goal' | 'message' | 'result' | 'feedback' | 'name' | 'value' | 'service' | 'type' | 'action' | 'duration' | 'time'  ;
@@ -395,8 +410,80 @@ RosNames returns ecore::EString:
     ROS_CONVENTION_A | ID | 'node'
 ;
 
+// Colon keywords added after main. A name directly followed by ':' lexes as one of these, so
+// every name position also accepts them: a model on main with, for example, a parameter called
+// "format" keeps parsing. The value converter strips the colon. Each language overrides this
+// rule with the keywords it actually uses, so it reserves no others.
+AddedKeywordName returns ecore::EString:
+    'lifecycle:' | 'active_in:' |
+    'plugins:' | 'implements:' | 'pluginslots:' | 'pluginbases:' | 'base:' | 'parameter:' |
+    'format:' | 'multiple:' | 'class:' | 'header:' | 'loader:' | 'slots:';
+
+// A reference to a plugin base or plugin by its qualified name, package.Name, quoted or not.
+// The DOUBLE terminal lexes ".E" or ".e" (an exponent without digits), so a segment that starts
+// with E or e arrives as DOUBLE followed by the rest of the name.
+QualifiedRef returns ecore::EString:
+    STRING | ID (('.' ID) | (DOUBLE ID?))*;
+
 terminal ROS_CONVENTION_A:
     ( ('/' ID ) | ( ID '/' ) )* ;
 
 terminal ROS_CONVENTION_PARAM:
     ( ('/' STRING ) | ( STRING '/' ) | ('~' STRING ) )* ;
+
+///////////////////
+// EXTENSION BLOCKS
+///////////////////
+ExtensionBlock returns ExtensionBlock:
+    {ExtensionBlock}
+    '@' name=ExtensionBlockName ':'
+    (
+        (BEGIN entries+=ExtensionEntry+ END) |
+        ('{' (entries+=ExtensionEntry (','? entries+=ExtensionEntry)*)? '}')
+    )?;
+
+ExtensionBlockName returns ecore::EString:
+    ID ('.' ID)*;
+
+ExtensionEntry returns ExtensionEntry:
+    {ExtensionEntry}
+    (key=ExtensionKey ':' | key=ExtensionColonKey | key=AddedKeywordName)
+    value=ExtensionValue;
+
+ExtensionKey returns ecore::EString:
+    ID | STRING | KEYWORD | 'node' | 'String' | 'Integer' | 'Double' | 'Boolean' | 'Base64' | 'Array' | 'List' | 'Struct' | 'Date' | 'Any' |
+    'bool' | 'int8' | 'uint8' | 'int16' | 'uint16' | 'int32' | 'uint32' | 'int64' | 'uint64' | 'float32' | 'float64' | 'string' | 'char' | 'byte' | 'Header';
+
+ExtensionColonKey returns ecore::EString:
+    'ns:' | 'type:' | 'value:' | 'default:';
+
+ExtensionValue returns ExtensionValue:
+    ExtensionListValue |
+    ExtensionBraceMapValue |
+    ExtensionIndentedMapValue |
+    ExtensionRefValue |
+    ExtensionScalarValue;
+
+ExtensionListValue returns ExtensionListValue:
+    {ExtensionListValue}
+    '[' (items+=ExtensionValue (','? items+=ExtensionValue)*)? ']';
+
+ExtensionBraceMapValue returns ExtensionMapValue:
+    {ExtensionMapValue}
+    '{' (entries+=ExtensionEntry (','? entries+=ExtensionEntry)*)? '}';
+
+ExtensionIndentedMapValue returns ExtensionMapValue:
+    {ExtensionMapValue}
+    BEGIN entries+=ExtensionEntry+ END;
+
+ExtensionRefValue returns ExtensionRefValue:
+    {ExtensionRefValue}
+    refKind=('pub->' | 'sub->' | 'ss->' | 'sc->' | 'as->' | 'ac->' | 'param->')
+    target=[ecore::EObject|EString];
+
+ExtensionScalarValue returns ExtensionScalarValue:
+    {ExtensionScalarValue}
+    value=ExtensionScalarLiteral;
+
+ExtensionScalarLiteral returns ecore::EString:
+    BOOLEAN | DOUBLE | DECINT | INT | ExtensionKey;

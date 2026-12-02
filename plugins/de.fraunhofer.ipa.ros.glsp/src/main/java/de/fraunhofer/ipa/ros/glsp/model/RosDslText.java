@@ -1,8 +1,13 @@
 package de.fraunhofer.ipa.ros.glsp.model;
 
+import de.fraunhofer.ipa.ros.glsp.handlers.EditRosPropertyOperationHandler;
+import java.util.Set;
+import de.fraunhofer.ipa.ros.plugin.model.PluginBases;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
@@ -15,7 +20,9 @@ import org.eclipse.xtext.nodemodel.ICompositeNode;
 import org.eclipse.xtext.nodemodel.INode;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 import primitives.AbstractType;
+import primitives.PrimitivesFactory;
 import primitives.PrimitivesPackage;
+import primitives.SizedArray;
 import ros.ActionClient;
 import ros.ActionServer;
 import ros.ActionSpec;
@@ -23,6 +30,7 @@ import ros.ArrayTopicSpecMsgRef;
 import ros.InterfaceType;
 import ros.Parameter;
 import ros.ParameterArrayType;
+import ros.ParameterSequence;
 import ros.ParameterBase64Type;
 import ros.ParameterBoolean;
 import ros.ParameterBooleanType;
@@ -82,6 +90,9 @@ public final class RosDslText {
         if (element instanceof ActionClient) return "actionclients:";
         if (element instanceof Parameter) return "parameters:";
         if (element instanceof ros.Artifact) return "artifacts:";
+        if (element instanceof ros.PluginBase) return "pluginbases:";
+        if (element instanceof ros.PluginSlot) return "pluginslots:";
+        if (element instanceof ros.Plugin) return "plugins:";
         if (element instanceof TopicSpec) return "msgs:";
         if (element instanceof ServiceSpec) return "srvs:";
         if (element instanceof ActionSpec) return "actions:";
@@ -153,6 +164,12 @@ public final class RosDslText {
         if (val instanceof EObject target && !target.eIsProxy()) {
             if (target instanceof SpecBase spec) {
                 return specFullName(spec);
+            }
+            if (target instanceof ros.PluginBase base) {
+                return PluginBases.qualifiedName(base);
+            }
+            if (target instanceof ros.Plugin plugin) {
+                return PluginBases.qualifiedName(plugin);
             }
         }
         List<INode> nodes = NodeModelUtils.findNodesForFeature(holder, feature);
@@ -239,6 +256,10 @@ public final class RosDslText {
         String kw = keyword == null ? "" : keyword.trim();
         String def = defaultRaw == null ? null : defaultRaw.trim();
         boolean hasDefault = def != null && !def.isEmpty();
+        Matcher array = ARRAY_PARAMETER.matcher(kw);
+        if (array.matches()) {
+            return createArrayParameterType(array.group(1), hasDefault ? def : null);
+        }
         switch (kw.toLowerCase()) {
             case "string": {
                 ParameterStringType t = RosFactory.eINSTANCE.createParameterStringType();
@@ -286,14 +307,103 @@ public final class RosDslText {
             }
             case "base64": case "byte":
                 return RosFactory.eINSTANCE.createParameterBase64Type();
-            case "array": {
-                ParameterArrayType t = RosFactory.eINSTANCE.createParameterArrayType();
-                t.setType(RosFactory.eINSTANCE.createParameterStringType());
-                return t;
-            }
             default:
                 return null;
         }
+    }
+
+    /** {@code Array} or {@code Array[Element]}; group 1 is the element type, if written. */
+    private static final Pattern ARRAY_PARAMETER =
+            Pattern.compile("(?i)^array\\s*(?:\\[\\s*(.+?)\\s*\\])?$");
+
+    /**
+     * An array parameter type. Without an element type it is taken from the default's items, and is
+     * String when there is no default. Null when the default is not a list of the element type.
+     */
+    private static ParameterType createArrayParameterType(final String elementKeyword, final String defaultRaw) {
+        List<String> items = null;
+        if (defaultRaw != null) {
+            items = EditRosPropertyOperationHandler.splitList(defaultRaw);
+            // The grammar has no empty list
+            if (items == null || items.isEmpty()) {
+                return null;
+            }
+        }
+        String keyword = elementKeyword != null ? elementKeyword : inferElementKeyword(items);
+        ParameterType element = createParameterType(keyword, null);
+        if (element == null) {
+            return null;
+        }
+        ParameterArrayType type = RosFactory.eINSTANCE.createParameterArrayType();
+        type.setType(element);
+        if (items != null) {
+            for (String item : items) {
+                if (!isLiteralOf(element, item)) {
+                    return null;
+                }
+            }
+            ParameterValue value = EditRosPropertyOperationHandler.createTypedParameterValue(defaultRaw, "array", type);
+            if (!(value instanceof ParameterSequence sequence)) {
+                return null;
+            }
+            type.setDefault(sequence);
+        }
+        return type;
+    }
+
+    private static String inferElementKeyword(final List<String> items) {
+        if (items == null) {
+            return "String";
+        }
+        if (items.stream().allMatch(i -> i.matches("-?\\d+"))) {
+            return "Integer";
+        }
+        if (items.stream().allMatch(i -> i.matches("-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?"))) {
+            return "Double";
+        }
+        if (items.stream().allMatch(i -> i.equalsIgnoreCase("true") || i.equalsIgnoreCase("false"))) {
+            return "Boolean";
+        }
+        // A nested list: the element is itself an array
+        if (items.stream().allMatch(i -> i.startsWith("["))) {
+            return "Array[" + inferElementKeyword(EditRosPropertyOperationHandler.splitList(items.get(0))) + "]";
+        }
+        return "String";
+    }
+
+    private static boolean isLiteralOf(final ParameterType type, final String item) {
+        String literal = unquote(item);
+        if (type instanceof ParameterStringType) {
+            return !item.startsWith("[");
+        }
+        if (type instanceof ParameterIntegerType) {
+            try {
+                Integer.parseInt(literal);
+                return true;
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        }
+        if (type instanceof ParameterDoubleType) {
+            return literal.matches("-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?");
+        }
+        if (type instanceof ParameterBooleanType) {
+            return literal.equalsIgnoreCase("true") || literal.equalsIgnoreCase("false");
+        }
+        if (type instanceof ParameterArrayType nested) {
+            List<String> inner = EditRosPropertyOperationHandler.splitList(item);
+            return inner != null && !inner.isEmpty()
+                    && inner.stream().allMatch(i -> isLiteralOf(nested.getType(), i));
+        }
+        return false;
+    }
+
+    /** The type as {@link #createParameterType} takes it, with the element type of an array. */
+    public static String parameterTypeText(final ParameterType pt) {
+        if (pt instanceof ParameterArrayType array) {
+            return "Array[" + parameterTypeText(array.getType()) + "]";
+        }
+        return parameterTypeKeyword(pt);
     }
 
     /**
@@ -309,7 +419,9 @@ public final class RosDslText {
         if (pt instanceof ParameterArrayType arr) {
             String inner = renderParameterType(arr.getType(), continuationIndent);
             if (inner == null || inner.contains("\n")) return null;
-            return "Array [ " + inner + " ]";
+            String array = "Array [ " + inner + " ]";
+            return arr.getDefault() == null ? array : array + "\n" + continuationIndent + "default: "
+                    + RosAstNodeModelSerializer.formatDslParameterValue(arr.getDefault());
         }
         String kw = parameterTypeKeyword(pt);
         ParameterValue def = parameterTypeDefault(pt);
@@ -337,6 +449,10 @@ public final class RosDslText {
                 return raw;
             }
         }
+        if (type instanceof SizedArray sized) {
+            String element = sized.getElement() == null ? "" : messagePartTypeText(state, sized.getElement());
+            return element.isEmpty() ? "" : element + "[" + (sized.isBounded() ? "<=" : "") + sized.getSize() + "]";
+        }
         if (type instanceof TopicSpecMsgRef ref) {
             return "'" + specFullName(ref.getReference()) + "'";
         }
@@ -354,9 +470,20 @@ public final class RosDslText {
         }
     }
 
+    /** {@code T[N]} or {@code T[<=N]}: element text, optional bound marker, size. */
+    private static final Pattern SIZED_ARRAY = Pattern.compile("^(.+?)\\s*\\[\\s*(<=)?\\s*(\\d{1,9})\\s*\\]$");
+
     /** Creates the EMF type object for a message field type string; unknown names become spec refs. */
     public static AbstractType createMessagePartType(final RosModelState state, final ResourceSet rs, final String typeText) {
         String raw = typeText == null ? "" : typeText.trim();
+        Matcher sizedMatch = SIZED_ARRAY.matcher(raw);
+        if (sizedMatch.matches() && !sizedMatch.group(1).trim().endsWith("]")) {
+            SizedArray sized = PrimitivesFactory.eINSTANCE.createSizedArray();
+            sized.setBounded(sizedMatch.group(2) != null);
+            sized.setSize(Integer.parseInt(sizedMatch.group(3)));
+            sized.setElement(createMessagePartType(state, rs, sizedMatch.group(1)));
+            return sized;
+        }
         boolean isArray = raw.endsWith("[]");
         String base = unquote(isArray ? raw.substring(0, raw.length() - 2).trim() : raw);
         String clsName;
@@ -439,6 +566,37 @@ public final class RosDslText {
 
     public static String nullToEmpty(final String s) {
         return s == null ? "" : s;
+    }
+
+    /** A plugin base or plugin reference as written: bare if it is a dotted name, quoted otherwise. */
+    public static String qualifiedRefLiteral(final String ref) {
+        String r = nullToEmpty(ref);
+        return r.matches("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*") ? r : quote(r);
+    }
+
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
+
+    /**
+     * Identifiers that do not parse unquoted as a name: literals the lexer reads as a boolean or a
+     * number, and the keywords that fuse with the following colon and are not accepted as names.
+     */
+    private static final Set<String> RESERVED_NAMES = Set.of(
+            "true", "false", "e", "E",
+            "action", "actions", "actionclients", "actionservers", "artifacts", "connections", "default",
+            "dependencies", "durability", "fromFile", "fromGitRepo", "from", "history", "interfaces",
+            "message", "msgs", "namespace", "node", "nodes", "ns", "parameters", "processes",
+            "publishers", "qos", "request", "response", "serviceclients", "serviceservers", "srvs",
+            "subSystems", "subscribers", "threads", "type", "value");
+
+    /**
+     * A name as written in a model: unchanged when it is a plain identifier, quoted otherwise
+     * ({@code /topic}, {@code ~/action}, {@code a.b}).
+     */
+    public static String nameLiteral(final String name) {
+        if (name != null && PLAIN_NAME.matcher(name).matches() && !RESERVED_NAMES.contains(name)) {
+            return name;
+        }
+        return quote(name);
     }
 
     /** Quotes a DSL string literal with double quotes, escaping embedded quotes. */

@@ -99,6 +99,16 @@ public:
         «FOR param : node.parameter»
         algorithm_->set_parameter("«param.name»", this->get_param_«param.name»());
         «ENDFOR»
+        «FOR slot : node.pluginSlots»
+        algorithm_->set_parameter("«slot.parameter»", this->get_param_«sanitizeName(slot.parameter)»());
+        «ENDFOR»
+        «IF !node.loadedSlots.empty»
+
+        // Inject plugins loaded for plugin slots
+        «ENDIF»
+        «FOR slot : node.loadedSlots»
+        algorithm_->set_«slotId(slot)»_plugin«IF slot.multiple»s«ENDIF»(this->get_«slotId(slot)»_plugin«IF slot.multiple»s«ENDIF»());
+        «ENDFOR»
 
         // Inject publisher delegates
         «FOR pub : node.publisher»
@@ -298,6 +308,15 @@ protected:
                     ("Validation failed for parameter '" + param.get_name() + "'") :
                     validation.reason;
                 return result;
+            }
+        }
+        if (result.successful) {
+            for (const auto & param : parameters) {
+                if («FOR p : node.parameter SEPARATOR ' || '»param.get_name() == "«p.name»"«ENDFOR») {
+                    const auto val = to_parameter_value(param);
+                    algorithm_->set_parameter(param.get_name(), val);
+                    algorithm_->on_parameter_changed(param.get_name(), val);
+                }
             }
         }
         return result;        

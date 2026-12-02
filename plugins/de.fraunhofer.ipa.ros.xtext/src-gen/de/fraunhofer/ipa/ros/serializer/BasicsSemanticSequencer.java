@@ -19,6 +19,7 @@ import primitives.ByteArray;
 import primitives.Header;
 import primitives.MessagePart;
 import primitives.PrimitivesPackage;
+import primitives.SizedArray;
 import primitives.bool;
 import primitives.boolArray;
 import primitives.char0;
@@ -48,6 +49,12 @@ import primitives.uint64Array;
 import primitives.uint8;
 import primitives.uint8Array;
 import ros.ArrayTopicSpecMsgRef;
+import ros.ExtensionBlock;
+import ros.ExtensionEntry;
+import ros.ExtensionListValue;
+import ros.ExtensionMapValue;
+import ros.ExtensionRefValue;
+import ros.ExtensionScalarValue;
 import ros.GlobalNamespace;
 import ros.ParameterAny;
 import ros.ParameterAnyType;
@@ -100,6 +107,9 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 				return; 
 			case PrimitivesPackage.MESSAGE_PART:
 				sequence_MessagePart(context, (MessagePart) semanticObject); 
+				return; 
+			case PrimitivesPackage.SIZED_ARRAY:
+				sequence_AbstractType(context, (SizedArray) semanticObject); 
 				return; 
 			case PrimitivesPackage.BOOL:
 				sequence_bool(context, (bool) semanticObject); 
@@ -191,6 +201,35 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 			case RosPackage.ARRAY_TOPIC_SPEC_MSG_REF:
 				sequence_ArraySpecRef(context, (ArrayTopicSpecMsgRef) semanticObject); 
 				return; 
+			case RosPackage.EXTENSION_BLOCK:
+				sequence_ExtensionBlock(context, (ExtensionBlock) semanticObject); 
+				return; 
+			case RosPackage.EXTENSION_ENTRY:
+				sequence_ExtensionEntry(context, (ExtensionEntry) semanticObject); 
+				return; 
+			case RosPackage.EXTENSION_LIST_VALUE:
+				sequence_ExtensionListValue(context, (ExtensionListValue) semanticObject); 
+				return; 
+			case RosPackage.EXTENSION_MAP_VALUE:
+				if (rule == grammarAccess.getExtensionValueRule()) {
+					sequence_ExtensionBraceMapValue_ExtensionIndentedMapValue(context, (ExtensionMapValue) semanticObject); 
+					return; 
+				}
+				else if (rule == grammarAccess.getExtensionBraceMapValueRule()) {
+					sequence_ExtensionBraceMapValue(context, (ExtensionMapValue) semanticObject); 
+					return; 
+				}
+				else if (rule == grammarAccess.getExtensionIndentedMapValueRule()) {
+					sequence_ExtensionIndentedMapValue(context, (ExtensionMapValue) semanticObject); 
+					return; 
+				}
+				else break;
+			case RosPackage.EXTENSION_REF_VALUE:
+				sequence_ExtensionRefValue(context, (ExtensionRefValue) semanticObject); 
+				return; 
+			case RosPackage.EXTENSION_SCALAR_VALUE:
+				sequence_ExtensionScalarValue(context, (ExtensionScalarValue) semanticObject); 
+				return; 
 			case RosPackage.GLOBAL_NAMESPACE:
 				sequence_GlobalNamespace(context, (GlobalNamespace) semanticObject); 
 				return; 
@@ -277,6 +316,20 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	/**
 	 * <pre>
 	 * Contexts:
+	 *     AbstractType returns SizedArray
+	 *
+	 * Constraint:
+	 *     (element=AbstractType_SizedArray_0_1_0 bounded?='&lt;='? size=ArraySize)
+	 * </pre>
+	 */
+	protected void sequence_AbstractType(ISerializationContext context, SizedArray semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
 	 *     AbstractType returns ArrayTopicSpecMsgRef
 	 *     ArraySpecRef returns ArrayTopicSpecMsgRef
 	 *
@@ -291,6 +344,138 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 		}
 		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
 		feeder.accept(grammarAccess.getArraySpecRefAccess().getReferenceTopicSpecEStringParserRuleCall_0_0_1(), semanticObject.eGet(RosPackage.Literals.ARRAY_TOPIC_SPEC_MSG_REF__REFERENCE, false));
+		feeder.finish();
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionBlock returns ExtensionBlock
+	 *
+	 * Constraint:
+	 *     (name=ExtensionBlockName (entries+=ExtensionEntry+ | (entries+=ExtensionEntry entries+=ExtensionEntry*))?)
+	 * </pre>
+	 */
+	protected void sequence_ExtensionBlock(ISerializationContext context, ExtensionBlock semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionValue returns ExtensionMapValue
+	 *
+	 * Constraint:
+	 *     ((entries+=ExtensionEntry entries+=ExtensionEntry*) | entries+=ExtensionEntry+)?
+	 * </pre>
+	 */
+	protected void sequence_ExtensionBraceMapValue_ExtensionIndentedMapValue(ISerializationContext context, ExtensionMapValue semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionBraceMapValue returns ExtensionMapValue
+	 *
+	 * Constraint:
+	 *     (entries+=ExtensionEntry entries+=ExtensionEntry*)?
+	 * </pre>
+	 */
+	protected void sequence_ExtensionBraceMapValue(ISerializationContext context, ExtensionMapValue semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionEntry returns ExtensionEntry
+	 *
+	 * Constraint:
+	 *     ((key=ExtensionKey | key=ExtensionColonKey | key=AddedKeywordName) value=ExtensionValue)
+	 * </pre>
+	 */
+	protected void sequence_ExtensionEntry(ISerializationContext context, ExtensionEntry semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionIndentedMapValue returns ExtensionMapValue
+	 *
+	 * Constraint:
+	 *     entries+=ExtensionEntry+
+	 * </pre>
+	 */
+	protected void sequence_ExtensionIndentedMapValue(ISerializationContext context, ExtensionMapValue semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionValue returns ExtensionListValue
+	 *     ExtensionListValue returns ExtensionListValue
+	 *
+	 * Constraint:
+	 *     (items+=ExtensionValue items+=ExtensionValue*)?
+	 * </pre>
+	 */
+	protected void sequence_ExtensionListValue(ISerializationContext context, ExtensionListValue semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionValue returns ExtensionRefValue
+	 *     ExtensionRefValue returns ExtensionRefValue
+	 *
+	 * Constraint:
+	 *     (
+	 *         (
+	 *             refKind='pub-&gt;' | 
+	 *             refKind='sub-&gt;' | 
+	 *             refKind='ss-&gt;' | 
+	 *             refKind='sc-&gt;' | 
+	 *             refKind='as-&gt;' | 
+	 *             refKind='ac-&gt;' | 
+	 *             refKind='param-&gt;'
+	 *         ) 
+	 *         target=[EObject|EString]
+	 *     )
+	 * </pre>
+	 */
+	protected void sequence_ExtensionRefValue(ISerializationContext context, ExtensionRefValue semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     ExtensionValue returns ExtensionScalarValue
+	 *     ExtensionScalarValue returns ExtensionScalarValue
+	 *
+	 * Constraint:
+	 *     value=ExtensionScalarLiteral
+	 * </pre>
+	 */
+	protected void sequence_ExtensionScalarValue(ISerializationContext context, ExtensionScalarValue semanticObject) {
+		if (errorAcceptor != null) {
+			if (transientValues.isValueTransient(semanticObject, RosPackage.Literals.EXTENSION_SCALAR_VALUE__VALUE) == ValueTransient.YES)
+				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, RosPackage.Literals.EXTENSION_SCALAR_VALUE__VALUE));
+		}
+		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
+		feeder.accept(grammarAccess.getExtensionScalarValueAccess().getValueExtensionScalarLiteralParserRuleCall_1_0(), semanticObject.getValue());
 		feeder.finish();
 	}
 	
@@ -314,6 +499,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns Header
+	 *     AbstractType.SizedArray_0_1_0 returns Header
+	 *     ScalarType returns Header
 	 *     Header returns Header
 	 *
 	 * Constraint:
@@ -632,20 +819,11 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 *     ParameterStructMember returns ParameterStructMember
 	 *
 	 * Constraint:
-	 *     (name=EString value=ParameterValue)
+	 *     ((name=EString | name=AddedKeywordName) value=ParameterValue)
 	 * </pre>
 	 */
 	protected void sequence_ParameterStructMember(ISerializationContext context, ParameterStructMember semanticObject) {
-		if (errorAcceptor != null) {
-			if (transientValues.isValueTransient(semanticObject, RosPackage.Literals.PARAMETER_STRUCT_MEMBER__NAME) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, RosPackage.Literals.PARAMETER_STRUCT_MEMBER__NAME));
-			if (transientValues.isValueTransient(semanticObject, RosPackage.Literals.PARAMETER_STRUCT_MEMBER__VALUE) == ValueTransient.YES)
-				errorAcceptor.accept(diagnosticProvider.createFeatureValueMissing(semanticObject, RosPackage.Literals.PARAMETER_STRUCT_MEMBER__VALUE));
-		}
-		SequenceFeeder feeder = createSequencerFeeder(context, semanticObject);
-		feeder.accept(grammarAccess.getParameterStructMemberAccess().getNameEStringParserRuleCall_0_0(), semanticObject.getName());
-		feeder.accept(grammarAccess.getParameterStructMemberAccess().getValueParameterValueParserRuleCall_2_0(), semanticObject.getValue());
-		feeder.finish();
+		genericSequencer.createSequence(context, semanticObject);
 	}
 	
 	
@@ -708,7 +886,7 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 *     Parameter returns Parameter
 	 *
 	 * Constraint:
-	 *     (name=EString namespace=Namespace? type=ParameterType value=ParameterValue?)
+	 *     ((name=EString | name=AddedKeywordName) namespace=Namespace? type=ParameterType value=ParameterValue?)
 	 * </pre>
 	 */
 	protected void sequence_Parameter(ISerializationContext context, ros.Parameter semanticObject) {
@@ -750,6 +928,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns TopicSpecMsgRef
+	 *     AbstractType.SizedArray_0_1_0 returns TopicSpecMsgRef
+	 *     ScalarType returns TopicSpecMsgRef
 	 *     SpecBaseRef returns TopicSpecMsgRef
 	 *
 	 * Constraint:
@@ -786,6 +966,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns bool
+	 *     AbstractType.SizedArray_0_1_0 returns bool
+	 *     ScalarType returns bool
 	 *     bool returns bool
 	 *
 	 * Constraint:
@@ -816,6 +998,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns Byte
+	 *     AbstractType.SizedArray_0_1_0 returns Byte
+	 *     ScalarType returns Byte
 	 *     byte returns Byte
 	 *
 	 * Constraint:
@@ -846,6 +1030,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns char0
+	 *     AbstractType.SizedArray_0_1_0 returns char0
+	 *     ScalarType returns char0
 	 *     char returns char0
 	 *
 	 * Constraint:
@@ -861,6 +1047,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns duration
+	 *     AbstractType.SizedArray_0_1_0 returns duration
+	 *     ScalarType returns duration
 	 *     duration returns duration
 	 *
 	 * Constraint:
@@ -891,6 +1079,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns float32
+	 *     AbstractType.SizedArray_0_1_0 returns float32
+	 *     ScalarType returns float32
 	 *     float32 returns float32
 	 *
 	 * Constraint:
@@ -921,6 +1111,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns float64
+	 *     AbstractType.SizedArray_0_1_0 returns float64
+	 *     ScalarType returns float64
 	 *     float64 returns float64
 	 *
 	 * Constraint:
@@ -951,6 +1143,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns int16
+	 *     AbstractType.SizedArray_0_1_0 returns int16
+	 *     ScalarType returns int16
 	 *     int16 returns int16
 	 *
 	 * Constraint:
@@ -981,6 +1175,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns int32
+	 *     AbstractType.SizedArray_0_1_0 returns int32
+	 *     ScalarType returns int32
 	 *     int32 returns int32
 	 *
 	 * Constraint:
@@ -1011,6 +1207,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns int64
+	 *     AbstractType.SizedArray_0_1_0 returns int64
+	 *     ScalarType returns int64
 	 *     int64 returns int64
 	 *
 	 * Constraint:
@@ -1041,6 +1239,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns int8
+	 *     AbstractType.SizedArray_0_1_0 returns int8
+	 *     ScalarType returns int8
 	 *     int8 returns int8
 	 *
 	 * Constraint:
@@ -1071,6 +1271,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns string
+	 *     AbstractType.SizedArray_0_1_0 returns string
+	 *     ScalarType returns string
 	 *     string0 returns string
 	 *
 	 * Constraint:
@@ -1086,6 +1288,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns time
+	 *     AbstractType.SizedArray_0_1_0 returns time
+	 *     ScalarType returns time
 	 *     time returns time
 	 *
 	 * Constraint:
@@ -1116,6 +1320,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns uint16
+	 *     AbstractType.SizedArray_0_1_0 returns uint16
+	 *     ScalarType returns uint16
 	 *     uint16 returns uint16
 	 *
 	 * Constraint:
@@ -1146,6 +1352,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns uint32
+	 *     AbstractType.SizedArray_0_1_0 returns uint32
+	 *     ScalarType returns uint32
 	 *     uint32 returns uint32
 	 *
 	 * Constraint:
@@ -1176,6 +1384,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns uint64
+	 *     AbstractType.SizedArray_0_1_0 returns uint64
+	 *     ScalarType returns uint64
 	 *     uint64 returns uint64
 	 *
 	 * Constraint:
@@ -1206,6 +1416,8 @@ public class BasicsSemanticSequencer extends AbstractDelegatingSemanticSequencer
 	 * <pre>
 	 * Contexts:
 	 *     AbstractType returns uint8
+	 *     AbstractType.SizedArray_0_1_0 returns uint8
+	 *     ScalarType returns uint8
 	 *     uint8 returns uint8
 	 *
 	 * Constraint:

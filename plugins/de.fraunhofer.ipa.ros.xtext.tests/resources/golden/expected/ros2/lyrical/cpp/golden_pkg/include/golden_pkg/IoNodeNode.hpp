@@ -147,6 +147,15 @@ protected:
                 return result;
             }
         }
+        if (result.successful) {
+            for (const auto & param : parameters) {
+                if (param.get_name() == "rate_hz" || param.get_name() == "max_count" || param.get_name() == "enabled" || param.get_name() == "frame_id") {
+                    const auto val = to_parameter_value(param);
+                    algorithm_->set_parameter(param.get_name(), val);
+                    algorithm_->on_parameter_changed(param.get_name(), val);
+                }
+            }
+        }
         return result;        
     }
 

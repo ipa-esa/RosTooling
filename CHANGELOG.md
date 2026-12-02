@@ -5,6 +5,75 @@ All notable changes to the **RosTooling** model and generator plugins will be do
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [3.6.0] - 2026-12-02
+
+Models written for 3.5.x parse and validate as before. Generated code changes only where listed under **Fixed** (runner parameter forwarding, the C++ logic mutex, Python stub imports, namespaced parameter files, system parameter defaults).
+
+**Preview:** the plugin SPI (`de.fraunhofer.ipa.ros.plugin.spi`, plugin API 1.1.0), the `@` extension blocks and the plugin LSP commands are a preview. They may change in a minor release until they are declared stable; models without `@` blocks are not affected.
+
+### Added
+- **`launchArguments:` on `fromFile:` systems**: a system with `fromFile:` may list arguments for that launch file (`- "name": "value"`, directly after `fromFile:`). A system that includes it under `subSystems:` passes them in `launch_arguments`, with `$(...)` substitutions evaluated at launch time, inside a scoped group so they do not reach later includes. A parameter of the including system that is already forwarded to the subsystem takes the argument's place. The validator rejects a repeated name and a bad substitution, and the diagram editor writes new sections after the block. New metamodel class `system.LaunchArgument`. Models without the block generate the same output.
+- **Plugin start-up claims (plugin API 1.1.0)**: a plugin can declare that it starts a node or subsystem of a system itself, through the new extension point `RosToolingPlugin.startupClaims(SystemGenerationContext)` and the record `StartupClaim(element, defaultClaimed)`. Core keeps the claimed element in the generated launch file behind a launch argument named `<system>.<element>_in_<last segment of the plugin id>` (`StartupClaim.argumentName(system, pluginId)`; the owning system is part of the name, so equal element names in different systems get different arguments), with an `UnlessCondition` on its native start; the argument's default comes from the claim, and an explicit value on the command line wins. Every launch file with claims also declares one generic switch `run_claimed_natively` (default `false`): `true` starts every claimed element natively, inside subsystems too. A claimed subsystem started natively is included in a scoped group that passes only `run_claimed_natively:=true`, so the parent needs no copy of the subsystem's claims. `SystemGenerationContext.startupClaimArgument(element)` returns the argument of a claim and `declaredSystemLaunchArguments()` includes it, so a plugin can forward it to its own launch include. The generated system README lists the claimed elements. Generation fails, like other plugin conflicts, for an unknown element, a node inside a `processes:` entry, an element claimed twice or by two plugins, an argument name that is already declared, a system parameter or launch argument named `run_claimed_natively`, and a system with claims that includes one subsystem more than once in its subsystem tree. Models without claims generate byte-identical output.
+- **Fixed-size and bounded arrays in `.ros` message specs**: a field type can now be `T[N]` (exactly N elements) or `T[<=N]` (at most N), as ROS interface definitions allow, for any element type: the primitives, `time`, `duration`, `Header`, and message references (`float64[9] covariance`, `'geometry_msgs/msg/Point'[<=10] points`). The new metamodel class `primitives.SizedArray` holds the element type, the size and a `bounded` flag. The validator rejects a size below 1 and nested arrays. The unbounded forms (`T[]`) are unchanged, and models that parsed before parse and generate the same. Bounded strings (`string<=N`) are not covered. The brackets are now always the two tokens `[` and `]`: the keywords that fused them to a type (`int32[]`, `bool[]` and the rest) and the `[]` keyword are gone, so `int32[3]`, `int32 [3]` and `int32[]` lex alike, and an empty list can be written `[]` or `[ ]` without special rules. Every existing model parses to the same tree as before (checked across 52 corpora).
+- **Passive Plugin Discovery Metadata & Read-Only Documentation Commands**:
+  - Documented `META-INF/rostooling-plugin.properties` (`id`, `version`, `supportedCoreVersionRange`, `summary`, optional `documentation` Markdown path inside the JAR) and read-only scanning via `java.util.jar.JarFile` in `PluginRegistry` (capped at 16 KB metadata / 256 KB documentation, never unpacking or instantiating disabled plugin classes), verifying `id()`/`version()` against JAR metadata upon activation.
+  - Added LSP commands `rostooling.listDiscoveredPlugins` and `rostooling.getPluginDocumentation` returning immutable discovered-plugin descriptors (including active classpath/OSGi providers) and Markdown documentation for active or inactive plugins without running plugin code.
+- **Scoped Plugin File Read Extension Point (`GenerationContext.readOwnedFile`)**:
+  - Added `GenerationContext.readOwnedFile(String)` returning `Optional<String>` for plugin-owned files inside `config/<plugin-folder>/`, `launch/<plugin-folder>/`, or `plugins/<plugin-folder>/` present in `existingFiles()`, resolved safely against the optional client-supplied `outputRoot` (package output folder for `.ros2`, system `src-gen` output folder for `.rossystem`), with `..`/absolute/symlink escape rejection and empty return on missing root or unreadable files.
+- **Plugin Notice Extension Point (`GenerationContext.addNotice`)**:
+  - Added `GenerationContext.addNotice(String)` and `GenerationContext.notices()` so active plugins can emit non-blocking, plugin-ID-prefixed informational notices alongside package and system generation results without altering core outputs when no plugins are active.
+- **Generic Plugin SPI (`de.fraunhofer.ipa.ros.plugin.spi`)**:
+  - Added `RosToolingPlugin`, `PluginRegistry` (passive JAR `ServiceLoader` and OSGi service discovery enabled only via configuration, dependency ordering, version range `CORE_VERSION = "3.6.0"`), sealed `GenerationContext`, `PackageGenerationContext`, `SystemGenerationContext`, and `PackageBuild`.
+  - Supported both package-level (`generatePackage`) and system-level (`generateSystem`) generation phases backed by validated and XML/CMake-escaped structured `PackageBuild` contributions (`depend`, `find_package`, targets, `install`, `ament_add_gtest`, XML exports), plus external plugin registration claims (`claimExternalPluginRegistration`).
+  - Added typed Ecore schema mapping, structured hover documentation, content assist, and type/instance block merging (`ExtensionBlockMerger`) for plugin blocks.
+- **`@` Extension Blocks & LSP/GLSP Commands**:
+  - Added generic `@<name>:` extension block syntax across `.ros`, `.ros2`, and `.rossystem` at `System`, `RosNode`, `Node`, `Plugin`, and `RosInterface` hook locations, resolving references to sibling interfaces and parameters (`pub->`, `sub->`, etc.).
+  - Unknown `@` extension blocks degrade gracefully with validation warnings only so models remain portable when plugins are absent.
+  - Added LSP commands (`rostooling.listPluginTools`, `rostooling.getExtensionBlock`, `rostooling.setExtensionBlock`, `rostooling.executePluginTool`, `rostooling.generatePluginOutputs`) exposing schema-derived typed tool metadata (`setToolName`) and generic block authoring.
+  - Added GLSP `@` block editing, `PluginSlot.valueFormat` (`class` | `library`), and launch substitution parameter test coverage (`LaunchSubstitutionGenerationTest`).
+- **Scoped Plugin Launch Includes & Namespaced System Folders**:
+  - Added `SystemGenerationContext.addLaunchInclude(...)` rendering each plugin launch include inside its own isolated `GroupAction(actions=[IncludeLaunchDescription(...)], scoped=True)` with validated `LITERAL`, `SYSTEM_LAUNCH_ARG`, and `SUBSTITUTION` arguments.
+  - Added namespaced plugin output folders (`config/<plugin-folder>/`, `launch/<plugin-folder>/`, `plugins/<plugin-folder>/`) and automatic recursive `data_files` installation in generated `setup.py` for pure-Python system packages (with a warning when a user-owned `setup.py` is preserved untouched).
+
+### Changed
+- **Ownership & Domain Logic Shield Enforcement**:
+  - Reserved all core-owned and protected user logic paths in `coreOwnedPaths()` (paths only, never contents) across package and system generation, separated core in-memory deletions from `pluginDeletedFiles`, and restricted `GenerationContext.deleteStaleFile` at both package and system level strictly to `config/<plugin-folder>/`, `launch/<plugin-folder>/`, and `plugins/<plugin-folder>/`.
+
+### Fixed
+- **Array parameter types in model edits**: adding or editing a parameter keeps the element type and `default:` asked for (`Array[Double]`, or the element type of the default's items) instead of writing `Array [ String ]` without it; a default that does not fit is refused.
+- **Subsystems inside subsystems**: the system diagram shows their nodes.
+- **Deleting a subsystem**: the system diagram also removes the connections and process members that pointed to its nodes. Before, the connections stayed in the model and could no longer be resolved.
+- **Plugins sharing an interface name**: the system diagram draws one port when several plugins of a node declare the same interface. Before, the editor showed an empty canvas. Auto-connect offers such an interface once, so it no longer writes a connection twice.
+- **Exposing a node interface**: the system model editor accepts an `exposeInterface` edit, used by the extension's `ros_add_interface` tool.
+- **Removing a plugin**: deleting a plugin removes only that plugin. Its library artifact is removed with its last plugin.
+- **Runtime parameter updates**: a generated C++ or Python runner now passes an accepted parameter change to the logic (`set_parameter`, then `on_parameter_changed`). Before, `ros2 param set` succeeded but the logic kept the startup value. Regenerated runners and wrapper headers differ; logic files are not touched.
+- **Python logic stub**: an interface type used by several interfaces is imported once.
+- **List values with an empty string**: model queries report `[""]` instead of `[]`.
+- **Connection types defined twice**: a connection whose two sides resolve to different definitions of the same `package/Type` is no longer a "different types" error. When the definitions' fields differ, it is a warning that names both files.
+- **`qos:` without `durability`**: a publisher or subscriber whose custom `qos:` block does not set `durability` now gets a warning, because the generated code uses `transient_local`. Generated output is unchanged.
+- **Names with `/`, `~` or `.` in model edits**: a new interface or parameter whose name is not a plain identifier is written quoted (auto-connect, system and package edits), and `interfaces:` is inserted after a node's `slots:`. References such as `drv./arm/cmd` resolve, and an edit reaches an artifact that shares its package's name. A plugin tool whose new text does not parse now fails and returns no text; `setRosTextEdits` reports such errors in `syntaxErrors`.
+- **Plugin tools and other files**: a plugin tool now gets a copy of the model that resolves references through the workspace, so a tool such as `bt_validate_tree` sees leaves whose base is declared in another file.
+- **List parameter values**: setting an array or list parameter from text such as `["a", "b"]` (system editor, `ros_set_parameter`) writes a list instead of a quoted string.
+- **Base64 parameter values**: a `0b…` binary literal is accepted as the value of a Base64 parameter and stored as a string.
+- **`dependencies:` package references**: packages are indexed under their own name, so `dependencies:` entries resolve against the workspace and the catalogue.
+- **System-level parameter `default:`**: a system parameter without its own value now falls back to the type's default in the generated launch file and README, instead of an empty value. The generated launch hint changes for such parameters (for example `controller:=joint_trajectory` instead of `controller:=`).
+- **Catalogue node import**: `createNode` (Studio "Import Node", `ros_add_node`) resolves `from: "<package>.<node>"` against the catalogue when the model is not in the workspace, instead of silently doing nothing.
+- **Namespaced node parameter files**: a node with `namespace:` and a parameter file now loads `config/<ns>_<name>.yaml` in the launch file (it used to load a file that was never written), and the yaml's top key is the qualified name (`/my_ns/node1:`). Nodes without a namespace are unchanged.
+- **Interfaces of other nodes**: a system node that lists an interface its own package model (or an attached plugin) does not declare, for example `pub-> "other_node::topic"`, is now an error (`rosnode.foreignInterface`). It used to be accepted silently. Same-named nodes of different packages are not told apart, and models in the studio catalogue and test fixtures are unaffected.
+- **GLSP String Parameter Escaping**:
+  - Escaped string parameter values per the Xtext `STRING` terminal in `RosAstNodeModelSerializer` while keeping unchanged literals byte-identical.
+
+### Known issues
+- A custom `qos:` block without `durability` generates `transient_local`, so such a subscriber receives nothing from a volatile publisher. The validator warns; always write `durability:`.
+- An interface renamed in a `.rossystem` gets a remapping only when a connection uses it. In systems split across hosts, name the interface in the `.ros2` model by the topic the other host uses, or connect it.
+- `launchArguments:` values are fixed by the model; they cannot be overridden from the command line of the including launch file.
+- A message field named `e` does not parse; rename the field.
+- A subsystem included twice through different parents passes validation.
+- `tf2` listeners and broadcasters cannot be modelled; model `/tf` and `/tf_static` as topics.
+- Foxy is not supported; the generated system `CMakeLists.txt` needs CMake 3.20.
+
 ## [3.5.1] - 2026-11-18
 
 ### Fixed

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import signal
 import sys
 import rclpy
 from rclpy.duration import Duration
@@ -90,6 +91,11 @@ class io_nodeNode(io_nodeWrapper):
                 result.reason = validation.reason if len(validation.reason) > 0 else f"Validation failed for parameter '{param.name}'"
                 return result
         
+        if result.successful:
+            for param in parameters:
+                if param.name in ["rate_hz", "max_count", "enabled", "frame_id"]:
+                    self.logic.set_parameter(param.name, param.value)
+                    self.logic.on_parameter_changed(param.name, param.value)
         return result
 
 def main(args=None):
@@ -102,10 +108,20 @@ def main(args=None):
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
-        node.destroy_node()
-        # Ctrl+C or the logic's shutdown handler may already have shut the context down.
-        if rclpy.ok():
-            rclpy.shutdown()
+        # Ignore duplicate SIGINTs during teardown (e.g. Ctrl+C forwarded by `ros2 run`).
+        while True:
+            try:
+                prev_sigint = signal.signal(signal.SIGINT, signal.SIG_IGN)
+                break
+            except KeyboardInterrupt:
+                pass
+        try:
+            node.destroy_node()
+            # Ctrl+C or the logic's shutdown handler may already have shut the context down.
+            if rclpy.ok():
+                rclpy.shutdown()
+        finally:
+            signal.signal(signal.SIGINT, prev_sigint)
 
 
 if __name__ == '__main__':

@@ -286,6 +286,42 @@ class RosGlspBlock4Test {
         assertTrue(specs.contains("\"type\":\"float64\",\"name\":\"confidence\""), specs);
     }
     @Test
+    void sizedArrayFieldsAreWrittenAndShownAsText() throws Exception {
+        Path ros = tempDir.resolve("sized_msgs.ros");
+        Files.writeString(ros, String.join("\n",
+                "sized_msgs:",
+                "  msgs:",
+                "    Base",
+                "      message",
+                "        int32 x",
+                "    Scan",
+                "      message",
+                "        float64[9] covariance",
+                "        int32[<=5] ids",
+                ""));
+        Session s = open(ros, "block4-sized");
+
+        edit(s, "Scan", "addField", "stamps", "time[2]", "message");
+        edit(s, "Scan", "addField", "triple", "'sized_msgs/msg/Base'[3]", "message");
+        edit(s, "Scan", "addField", "tags", "string[<=8]", "message");
+        edit(s, "Scan.ids", "type", null, "int32[7]", null);
+
+        String text = save(s, ros);
+
+        assertTrue(text.contains("float64[9] covariance"), text);
+        assertTrue(text.contains("int32[7] ids"), text);
+        assertTrue(text.contains("time[2] stamps"), text);
+        assertTrue(text.contains("'sized_msgs/msg/Base'[3] triple"), text);
+        assertTrue(text.contains("string[<=8] tags"), text);
+
+        s.gModelFactory.createGModel();
+        GModelRoot root = s.state.getRoot();
+        String specs = String.valueOf(((org.eclipse.glsp.graph.GArgumentable) root.getChildren().get(0)).getArgs().get("specsJson"));
+        assertTrue(specs.contains("\"type\":\"float64[9]\",\"name\":\"covariance\""), specs);
+        assertTrue(specs.contains("\"type\":\"string[<=8]\",\"name\":\"tags\""), specs);
+    }
+
+    @Test
     void rossystemSubsystemsAndEmptiedSectionsStayParseable() throws Exception {
         writeMsgs(tempDir);
         Files.writeString(tempDir.resolve("nav_pkg.ros2"), String.join("\n",
@@ -343,6 +379,59 @@ class RosGlspBlock4Test {
         assertTrue(text.contains("planner: # planner comment\n      from: \"nav_pkg.planner_node\"\n    lidar_b:"), text);
     }
     @Test
+    void deletingASubsystemRemovesWhatPointsIntoIt() throws Exception {
+        writeNavPkg();
+        Files.writeString(tempDir.resolve("leaf_sensors.rossystem"), String.join("\n",
+                "leaf_sensors:",
+                "  nodes:",
+                "    lidar:",
+                "      from: \"nav_pkg.lidar_node\"",
+                "      interfaces:",
+                "        - scan: pub-> \"lidar_driver::scan\"",
+                ""));
+        Files.writeString(tempDir.resolve("mid_sensors.rossystem"), String.join("\n",
+                "mid_sensors:",
+                "  subSystems:",
+                "    leaf_sensors",
+                ""));
+        Path sysFile = tempDir.resolve("nav_system.rossystem");
+        Files.writeString(sysFile, String.join("\n",
+                "nav_system:",
+                "  subSystems:",
+                "    mid_sensors",
+                "  processes:",
+                "    main_proc:",
+                "      nodes: [ \"mid_sensors::leaf_sensors::lidar\" , planner ]",
+                "      threads: 2",
+                "  nodes:",
+                "    planner:",
+                "      from: \"nav_pkg.planner_node\"",
+                "      interfaces:",
+                "        - scan_in: sub-> \"local_planner::scan_in\"",
+                "    driver:",
+                "      from: \"nav_pkg.lidar_node\"",
+                "      interfaces:",
+                "        - scan_out: pub-> \"lidar_driver::scan\"",
+                "  connections:",
+                "    - [ \"mid_sensors::leaf_sensors::lidar::scan\" , \"planner::scan_in\" ]",
+                "    - [ \"driver::scan_out\" , \"planner::scan_in\" ]",
+                ""));
+        Session s = open(sysFile, "block4-subdelete");
+        system.System sys = s.state.getRosSystem().orElseThrow();
+        assertEquals(2, sys.getProcesses().get(0).getComponents().size(), "process members must link");
+        assertFalse(((system.RosSystemConnection) sys.getConnections().get(0)).getFrom().eIsProxy());
+
+        exec(s, new DeleteOperation(List.of("//@components.0")));
+
+        String text = save(s, sysFile);
+        assertFalse(text.contains("mid_sensors"), text);
+        assertTrue(text.contains("nodes: [ planner ]"), text);
+        assertTrue(text.contains("[ \"driver::scan_out\" , \"planner::scan_in\" ]")
+                || text.contains("[ scan_out , scan_in ]"), text);
+        assertEquals(1, s.state.getRosSystem().orElseThrow().getConnections().size(), text);
+    }
+
+    @Test
     void textEditsReproduceServerTextWithoutWritingTheFile() throws Exception {
         writeMsgs(tempDir);
         Path ros2 = tempDir.resolve("edits_pkg.ros2");
@@ -379,6 +468,47 @@ class RosGlspBlock4Test {
         assertTrue(change.newText.contains("out: # out comment\n          type: \"nav_msgs/msg/Twist\"\n          active_in: [ Active ]\n          qos:\n            profile: sensor_qos"), change.newText);
         assertFalse(s.state.getXtextResource().orElseThrow().getParseResult().hasSyntaxErrors(), change.newText);
     }
+    @Test
+    void newSectionsGoAfterFromFileAndItsLaunchArguments() throws Exception {
+        writeNavPkg();
+        Files.writeString(tempDir.resolve("leaf_sensors.rossystem"), String.join("\n",
+                "leaf_sensors:",
+                "  nodes:",
+                "    lidar:",
+                "      from: \"nav_pkg.lidar_node\"",
+                ""));
+        Path sysFile = tempDir.resolve("wrapped.rossystem");
+        Files.writeString(sysFile, String.join("\n",
+                "wrapped:",
+                "  fromFile: \"nav_pkg/launch/nav.launch.py\"",
+                "  launchArguments:",
+                "    - \"table\": \"false\" # kept",
+                "    - \"rviz\": \"true\"",
+                ""));
+        Session s = open(sysFile, "block4-launchargs");
+        Map<String, String> sub = new HashMap<>();
+        sub.put("system", "leaf_sensors");
+        exec(s, new org.eclipse.glsp.server.operations.CreateNodeOperation(RosModelTypes.SUBSYSTEM_NODE, null, null, sub));
+        Map<String, String> node = new HashMap<>();
+        node.put("nodeName", "planner");
+        node.put("from", "nav_pkg.planner_node");
+        exec(s, new org.eclipse.glsp.server.operations.CreateNodeOperation(RosModelTypes.ROS_NODE, null, null, node));
+        Map<String, String> proc = new HashMap<>();
+        proc.put("processName", "container");
+        proc.put("nodes", "planner");
+        exec(s, new org.eclipse.glsp.server.operations.CreateNodeOperation(RosModelTypes.PROCESS_NODE, null, null, proc));
+
+        String text = save(s, sysFile);
+        assertTrue(text.startsWith("wrapped:\n  fromFile: \"nav_pkg/launch/nav.launch.py\"\n  launchArguments:\n"
+                + "    - \"table\": \"false\" # kept\n    - \"rviz\": \"true\"\n"), text);
+        system.System sys = s.state.getRosSystem().orElseThrow();
+        assertEquals(2, sys.getLaunchArguments().size(), text);
+        assertEquals(2, sys.getComponents().size(), text);
+        assertEquals(1, sys.getProcesses().size(), text);
+        assertTrue(de.fraunhofer.ipa.ros.glsp.model.RosAstNodeModelSerializer.serializeFullSystem(sys)
+                .contains("  launchArguments:\n    - \"table\": \"false\"\n"));
+    }
+
     private Path writeNavPkg() throws Exception {
         writeMsgs(tempDir);
         Path p = tempDir.resolve("nav_pkg.ros2");

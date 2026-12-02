@@ -11,6 +11,7 @@ import system.impl.RosServiceServerReferenceImpl
 import system.impl.RosSubscriberReferenceImpl
 import com.google.inject.Inject
 import ros.Parameter
+import java.util.List
 
 class READMECompiler {
 
@@ -88,7 +89,7 @@ source install/setup.bash
 To execute the launch file, the following command can be called:
 
 ```
-ros2 launch «system.name» «system.name».launch.py «FOR param:system.parameter»«(param as ros.Parameter).name»:=«get_param_value((param as ros.Parameter).value,(param as ros.Parameter).name)» «ENDFOR»
+ros2 launch «system.name» «system.name».launch.py «FOR param:system.parameter»«(param as ros.Parameter).name»:=«get_param_value(effectiveParameterValue(param as ros.Parameter),(param as ros.Parameter).name)» «ENDFOR»
 ```
 
 The generated launch files requires the xterm package, it can be installed by:
@@ -101,12 +102,25 @@ sudo apt install xterm
 To launch this system there is already an existing package that contains the launch file. It can be started by:
 
 ```
-ros2 launch «system.fromFile.split("/",2).get(0)» «system.fromFile.substring(system.fromFile.lastIndexOf('/') + 1)» «FOR param:system.parameter»«(param as ros.Parameter).name»:=«get_param_value((param as ros.Parameter).value,(param as ros.Parameter).name)» «ENDFOR»
+ros2 launch «system.fromFile.split("/",2).get(0)» «system.fromFile.substring(system.fromFile.lastIndexOf('/') + 1)» «FOR param:system.parameter»«(param as ros.Parameter).name»:=«get_param_value(effectiveParameterValue(param as ros.Parameter),(param as ros.Parameter).name)» «ENDFOR»
 ```
 «ENDIF»
 
 
      '''
+
+     /** Section appended to the README for elements started by plugins; empty without claims. */
+     def compile_startupClaimsReadme(List<AcceptedStartupClaim> claims) '''
+«IF !claims.empty»
+## Elements started by plugins
+
+The following elements are started by a plugin instead of this launch file while their launch argument is `true`. Passing `<argument>:=false` starts a single element natively from this launch file; a subsystem switched to native this way also starts the parts of it that a plugin claims natively. Passing `run_claimed_natively:=true` starts the whole system natively: every claimed element, including those inside subsystems. An explicit `<argument>:=...` takes precedence over it.
+
+«FOR claim:claims»
+- `«claim.element»`: argument `«claim.argument»` (default `«claim.defaultClaimed»`, started by plugin `«claim.pluginId»`); `«claim.argument»:=false` starts it natively
+«ENDFOR»
+«ENDIF»
+'''
 
      def IsInterfacesEmpty(System system){
          for(node: getRos2Nodes(system)){

@@ -41,6 +41,10 @@ Unconfigured : 'Unconfigured';
 
 FromGitRepo : 'fromGitRepo:';
 
+Pluginbases : 'pluginbases:';
+
+Pluginslots : 'pluginslots:';
+
 Reliability : 'reliability:';
 
 Services_qos : 'services_qos';
@@ -52,6 +56,8 @@ Best_effort : 'best_effort';
 Default_qos : 'default_qos';
 
 Durability : 'durability:';
+
+Implements : 'implements:';
 
 Liveliness : 'liveliness:';
 
@@ -65,6 +71,8 @@ Artifacts : 'artifacts:';
 
 Lifecycle : 'lifecycle:';
 
+Parameter : 'parameter:';
+
 Sensor_qos : 'sensor_qos';
 
 Finalized : 'Finalized';
@@ -75,13 +83,11 @@ Automatic : 'automatic';
 
 Deadline : 'deadline:';
 
-Float32_1 : 'float32[]';
-
-Float64_1 : 'float64[]';
-
 Keep_last : 'keep_last';
 
 Lifespan : 'lifespan:';
+
+Multiple : 'multiple:';
 
 Inactive : 'Inactive';
 
@@ -99,19 +105,13 @@ Infinite : 'infinite';
 
 Keep_all : 'keep_all';
 
+Plugins : 'plugins:';
+
 Profile : 'profile:';
 
 Reliable : 'reliable';
 
 Response : 'response';
-
-String_2 : 'string[]';
-
-Uint16_1 : 'uint16[]';
-
-Uint32_1 : 'uint32[]';
-
-Uint64_1 : 'uint64[]';
 
 Volatile : 'volatile';
 
@@ -123,19 +123,21 @@ Float32 : 'float32';
 
 Float64 : 'float64';
 
-Int16_1 : 'int16[]';
+Format : 'format:';
 
-Int32_1 : 'int32[]';
+Header_1 : 'header:';
 
-Int64_1 : 'int64[]';
+Library : 'library';
+
+Loader : 'loader:';
 
 Message : 'message';
+
+Param : 'param->';
 
 Request : 'request';
 
 Service : 'service';
-
-Uint8_1 : 'uint8[]';
 
 Active : 'Active';
 
@@ -151,15 +153,9 @@ Struct : 'Struct';
 
 Action : 'action';
 
-Bool_1 : 'bool[]';
-
-Byte_1 : 'byte[]';
-
-Char_1 : 'char[]';
+Class_1 : 'class:';
 
 Depth : 'depth:';
-
-Int8_1 : 'int8[]';
 
 Manual : 'manual';
 
@@ -177,6 +173,10 @@ Value_1 : 'value:';
 
 Array : 'Array';
 
+Base : 'base:';
+
+Class : 'class';
+
 Int16 : 'int16';
 
 Int32 : 'int32';
@@ -187,7 +187,11 @@ Msgs : 'msgs:';
 
 Node_1 : 'node:';
 
+Pub : 'pub->';
+
 Srvs : 'srvs:';
+
+Sub : 'sub->';
 
 Type_1 : 'type:';
 
@@ -198,6 +202,10 @@ Value : 'value';
 Date : 'Date';
 
 List : 'List';
+
+Ac : 'ac->';
+
+As : 'as->';
 
 Bool : 'bool';
 
@@ -215,6 +223,10 @@ Node : 'node';
 
 Qos : 'qos:';
 
+Sc : 'sc->';
+
+Ss : 'ss->';
+
 Time : 'time';
 
 Type : 'type';
@@ -223,15 +235,23 @@ Any : 'Any';
 
 Ns : 'ns:';
 
-LeftSquareBracketRightSquareBracket : '[]';
+LessThanSignEqualsSign : '<=';
 
 Comma : ',';
 
+FullStop : '.';
+
 Colon : ':';
+
+CommercialAt : '@';
 
 LeftSquareBracket : '[';
 
 RightSquareBracket : ']';
+
+LeftCurlyBracket : '{';
+
+RightCurlyBracket : '}';
 
 fragment RULE_DIGIT : '0'..'9';
 
@@ -269,7 +289,7 @@ RULE_ROS_CONVENTION_PARAM : ('/' RULE_STRING|RULE_STRING '/'|'~' RULE_STRING)*;
 
 RULE_ID : '^'? ('a'..'z'|'A'..'Z'|'_') ('a'..'z'|'A'..'Z'|'_'|'0'..'9')*;
 
-fragment RULE_INT : ('0'..'9')+;
+RULE_INT : ('0'..'9')+;
 
 RULE_STRING : ('"' ('\\' .|~(('\\'|'"')))* '"'|'\'' ('\\' .|~(('\\'|'\'')))* '\'');
 

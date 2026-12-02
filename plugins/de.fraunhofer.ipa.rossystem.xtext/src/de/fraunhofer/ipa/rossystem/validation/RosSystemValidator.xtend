@@ -3,38 +3,55 @@
  */
 package de.fraunhofer.ipa.rossystem.validation
 
-import org.eclipse.xtext.validation.Check
-import system.Process
-import system.System
-import system.RosNode
-import system.Component
-import system.impl.RosNodeImpl
-import system.Connection
-import system.RosInterface
-import system.impl.ConnectionImpl
-import system.RosConnection
-import system.RosSystemConnection
-import system.impl.RosSystemConnectionImpl
-import java.util.List
-import system.RosPublisherReference
-import system.RosServiceServerReference
-import system.RosServiceClientReference
-import system.RosActionServerReference
-import system.RosSubscriberReference
-import system.RosActionClientReference
-import system.InterfaceReference
-import system.SubSystem
-import system.RossystemFactory
-import org.eclipse.emf.ecore.EObject
-import org.eclipse.emf.ecore.util.EcoreUtil
+import de.fraunhofer.ipa.ros.plugin.spi.ExtensionBlockMerger
+import de.fraunhofer.ipa.ros.plugin.spi.PluginRegistry
+import de.fraunhofer.ipa.rossystem.scoping.RosSystemScopeProvider
+import org.eclipse.emf.common.util.URI
+import org.eclipse.xtext.nodemodel.util.NodeModelUtils
+import primitives.AbstractType
+import primitives.Header
+import primitives.SizedArray
+import ros.ActionSpec
+import ros.ArrayTopicSpecMsgRef
+import ros.MessageDefinition
+import ros.ServiceSpec
+import ros.SpecBase
+import ros.TopicSpec
+import ros.TopicSpecMsgRef
 import java.util.ArrayList
 import java.util.HashSet
+import java.util.List
 import java.util.Set
-import system.RosParameter
+import java.util.regex.Pattern
+import org.eclipse.emf.ecore.EObject
+import org.eclipse.emf.ecore.util.EcoreUtil
+import org.eclipse.xtext.validation.Check
+import ros.Node
 import ros.Parameter
 import ros.ParameterString
 import ros.ParameterStringType
-import java.util.regex.Pattern
+import system.Component
+import system.Connection
+import system.InterfaceReference
+import system.Process
+import system.RosActionClientReference
+import system.RosActionServerReference
+import system.RosConnection
+import system.RosInterface
+import system.RosNode
+import system.RosParameter
+import system.RosPublisherReference
+import system.RosServiceClientReference
+import system.RosServiceServerReference
+import system.RosSubscriberReference
+import system.RosSystemConnection
+import system.RossystemFactory
+import system.RossystemPackage
+import system.SubSystem
+import system.System
+import system.impl.ConnectionImpl
+import system.impl.RosNodeImpl
+import system.impl.RosSystemConnectionImpl
 
 /**
  * This class contains custom validation rules.
@@ -58,9 +75,7 @@ class RosSystemValidator extends AbstractRosSystemValidator {
   public static val NOT_VALID_PATTERN = "The element has not a valid type"
   public static val TYPE_NOT_MATCH = "The ports have different types"
   public static val FROM_FILE_PATH = "FromFile"
-
-  Object from_type
-  Object to_type
+  public static val TYPE_DEFINITION_DIFFERS = 'connection.typeDefinitionDiffers'
 
 
   @Check
@@ -123,9 +138,12 @@ class RosSystemValidator extends AbstractRosSystemValidator {
       }
   }
 
+  // A system without fromFile: is valid: the generator then writes its own bringup package.
+  // The null test comes first; the reverse order threw on every such system (Xtext logs and
+  // swallows exceptions thrown inside a check, so nothing showed).
   @Check
   def fromFileHelper(System system ) {
-      if (!system.fromFile.empty && system.fromFile !== null){
+      if (system.fromFile !== null && !system.fromFile.empty){
         if (!system.fromFile.toString.contains("/")){
                 error('Path not valid, the format for the FromFile attribute is: "NameOfThePackage/Path/to/ExecutableLaunchFile.launch.py"'
                     ,null,FROM_FILE_PATH)
@@ -135,98 +153,16 @@ class RosSystemValidator extends AbstractRosSystemValidator {
   
   def List<RosInterface> getAllInterfaces(System system) {
     val List<RosInterface> interfaces = newArrayList
-    if (system === null) {
+    if (system === null || system.components === null) {
         return interfaces
     }
-    if (system.components === null) return interfaces
     for (Component component : system.components) {
         if (component instanceof RosNode) {
             val rosNode = component as RosNode
             if (rosNode.rosinterfaces !== null && !rosNode.rosinterfaces.empty) {
                 interfaces.addAll(rosNode.rosinterfaces)
             } else {
-                var fromNode = rosNode.from
-                if (fromNode !== null && fromNode.eIsProxy) {
-                    fromNode = EcoreUtil.resolve(fromNode, system) as ros.Node
-                }
-                if (fromNode !== null && !fromNode.eIsProxy) {
-                    val existing = newHashSet
-                    for (ex : rosNode.rosinterfaces) {
-                        if (ex.name !== null) existing.add(ex.name)
-                    }
-                    if (fromNode.publisher !== null) {
-                        for (pub : fromNode.publisher) {
-                            if (pub.name !== null && existing.add(pub.name)) {
-                                val iface = RossystemFactory.eINSTANCE.createRosInterface
-                                iface.name = pub.name
-                                val ref = RossystemFactory.eINSTANCE.createRosPublisherReference
-                                ref.from = pub
-                                iface.reference = ref
-                                rosNode.rosinterfaces.add(iface)
-                            }
-                        }
-                    }
-                    if (fromNode.subscriber !== null) {
-                        for (sub : fromNode.subscriber) {
-                            if (sub.name !== null && existing.add(sub.name)) {
-                                val iface = RossystemFactory.eINSTANCE.createRosInterface
-                                iface.name = sub.name
-                                val ref = RossystemFactory.eINSTANCE.createRosSubscriberReference
-                                ref.from = sub
-                                iface.reference = ref
-                                rosNode.rosinterfaces.add(iface)
-                            }
-                        }
-                    }
-                    if (fromNode.serviceserver !== null) {
-                        for (ss : fromNode.serviceserver) {
-                            if (ss.name !== null && existing.add(ss.name)) {
-                                val iface = RossystemFactory.eINSTANCE.createRosInterface
-                                iface.name = ss.name
-                                val ref = RossystemFactory.eINSTANCE.createRosServiceServerReference
-                                ref.from = ss
-                                iface.reference = ref
-                                rosNode.rosinterfaces.add(iface)
-                            }
-                        }
-                    }
-                    if (fromNode.serviceclient !== null) {
-                        for (sc : fromNode.serviceclient) {
-                            if (sc.name !== null && existing.add(sc.name)) {
-                                val iface = RossystemFactory.eINSTANCE.createRosInterface
-                                iface.name = sc.name
-                                val ref = RossystemFactory.eINSTANCE.createRosServiceClientReference
-                                ref.from = sc
-                                iface.reference = ref
-                                rosNode.rosinterfaces.add(iface)
-                            }
-                        }
-                    }
-                    if (fromNode.actionserver !== null) {
-                        for (actServer : fromNode.actionserver) {
-                            if (actServer.name !== null && existing.add(actServer.name)) {
-                                val iface = RossystemFactory.eINSTANCE.createRosInterface
-                                iface.name = actServer.name
-                                val ref = RossystemFactory.eINSTANCE.createRosActionServerReference
-                                ref.from = actServer
-                                iface.reference = ref
-                                rosNode.rosinterfaces.add(iface)
-                            }
-                        }
-                    }
-                    if (fromNode.actionclient !== null) {
-                        for (ac : fromNode.actionclient) {
-                            if (ac.name !== null && existing.add(ac.name)) {
-                                val iface = RossystemFactory.eINSTANCE.createRosInterface
-                                iface.name = ac.name
-                                val ref = RossystemFactory.eINSTANCE.createRosActionClientReference
-                                ref.from = ac
-                                iface.reference = ref
-                                rosNode.rosinterfaces.add(iface)
-                            }
-                        }
-                    }
-                }
+                RosSystemScopeProvider.ensureDefaultInterfacesSynthesized(rosNode, system)
                 interfaces.addAll(rosNode.rosinterfaces)
             }
         } else if (component instanceof SubSystem) {
@@ -240,6 +176,155 @@ class RosSystemValidator extends AbstractRosSystemValidator {
         }
     }
     return interfaces
+  }
+
+  public static val DUPLICATE_INTERFACE_NAME = 'rosnode.duplicateInterfaceName'
+
+  /**
+   * Connections refer to a node's interfaces by name, so two interfaces of one node with the same
+   * name leave the second one unreachable and make a connection silently use the first.
+   */
+  @Check
+  def checkUniqueInterfaceNames(RosNode rosNode) {
+    val seen = newHashSet
+    for (RosInterface iface : rosNode.rosinterfaces) {
+      if (iface.name !== null && !seen.add(iface.name)) {
+        error(
+          "Node '" + rosNode.name + "' declares the interface name '" + iface.name
+            + "' more than once; connections refer to interfaces by name, so give each one its own",
+          iface,
+          RossystemPackage.Literals.ROS_INTERFACE__NAME,
+          DUPLICATE_INTERFACE_NAME
+        )
+      }
+    }
+  }
+
+  public static val FOREIGN_INTERFACE = 'rosnode.foreignInterface'
+
+  /**
+   * An interface of a system node must be one that the node's own package model defines, on the node
+   * in {@code from:} or on a plugin attached to it. The reference itself resolves against every
+   * interface that is visible, so it can point at another node's interface without any link error.
+   */
+  @Check
+  def void checkInterfacesBelongToNode(RosNode rosNode) {
+    var owner = rosNode.from
+    if (owner !== null && owner.eIsProxy) {
+      owner = EcoreUtil.resolve(owner, rosNode) as Node
+    }
+    if (owner === null || owner.eIsProxy) {
+      return
+    }
+    val List<EObject> holders = newArrayList
+    holders.add(owner)
+    for (plugin : RosSystemScopeProvider.attachedPlugins(rosNode)) {
+      holders.add(if (plugin !== null && plugin.eIsProxy) EcoreUtil.resolve(plugin, rosNode) else plugin)
+    }
+    for (RosInterface iface : rosNode.rosinterfaces) {
+      val ref = iface.reference
+      if (ref !== null) {
+        val feature = ref.eClass.getEStructuralFeature('from')
+        var target = if (feature !== null) ref.eGet(feature, true) as EObject else null
+        val declaring = if (target !== null && !target.eIsProxy) target.eContainer else null
+        if (declaring !== null && !holders.contains(declaring) && !sameNodeName(declaring, owner)) {
+          error(
+            "Interface '" + iface.name + "' of node '" + rosNode.name + "' refers to an interface that "
+              + (if (declaring instanceof Node) "node '" + declaring.name + "'" else "another element")
+              + " declares; a node can only use the interfaces its own package model defines (from: '"
+              + owner.name + "'), or those of its attached plugins",
+            iface,
+            RossystemPackage.Literals.ROS_INTERFACE__REFERENCE,
+            FOREIGN_INTERFACE
+          )
+        }
+      }
+    }
+  }
+
+  /**
+   * Interface references resolve by name, so a node name that several packages define can resolve to
+   * the other package's node of that name. That is the same node as far as the model can tell.
+   */
+  def private boolean sameNodeName(EObject declaring, Node owner) {
+    return declaring instanceof Node && (declaring as Node).name == owner.name
+  }
+
+  public static val INCOMPATIBLE_PLUGIN = 'rosnode.incompatiblePlugin'
+  public static val SLOT_TOO_MANY_PLUGINS = 'rosnode.slotTooManyPlugins'
+  public static val SLOT_DUPLICATE_PLUGIN = 'rosnode.slotDuplicatePlugin'
+  public static val SLOT_ATTACHED_TWICE = 'rosnode.slotAttachedTwice'
+  public static val EXTENSION_MERGE_CONFLICT = 'extension.mergeConflict'
+
+  @Check
+  def void checkRosNodePlugins(RosNode rosNode) {
+    var fromNode = rosNode.from
+    if (fromNode !== null && fromNode.eIsProxy) {
+        fromNode = EcoreUtil.resolve(fromNode, rosNode) as Node
+    }
+    val seenSlots = newHashSet
+    for (attachment : rosNode.slots) {
+        val slot = attachment.slot
+        if (slot !== null && !slot.eIsProxy) {
+            if (!seenSlots.add(slot)) {
+                error(
+                    "Slot '" + slot.name + "' is attached twice on node '" + rosNode.name + "'; list all its plugins in one entry",
+                    attachment,
+                    RossystemPackage.Literals.SLOT_ATTACHMENT__SLOT,
+                    SLOT_ATTACHED_TWICE
+                )
+            }
+            val seenPlugins = newHashSet
+            for (var i = 0; i < attachment.plugins.size; i++) {
+                val plugin = attachment.plugins.get(i)
+                if (plugin !== null && !plugin.eIsProxy && !seenPlugins.add(plugin)) {
+                    error(
+                        "Plugin '" + plugin.name + "' is attached to slot '" + slot.name + "' more than once",
+                        attachment,
+                        RossystemPackage.Literals.SLOT_ATTACHMENT__PLUGINS,
+                        i,
+                        SLOT_DUPLICATE_PLUGIN
+                    )
+                } else if (!slot.multiple && i > 0) {
+                    error(
+                        "Slot '" + slot.name + "' takes one plugin; set 'multiple: true' on the slot to attach several",
+                        attachment,
+                        RossystemPackage.Literals.SLOT_ATTACHMENT__PLUGINS,
+                        i,
+                        SLOT_TOO_MANY_PLUGINS
+                    )
+                }
+            }
+        }
+        if (slot !== null && !slot.eIsProxy && slot.base !== null && !slot.base.eIsProxy) {
+            for (var i = 0; i < attachment.plugins.size; i++) {
+                val plugin = attachment.plugins.get(i)
+                val base = plugin?.implements
+                // Unresolved links are already flagged by the Xtext linker.
+                if (plugin !== null && !plugin.eIsProxy && base !== null && !base.eIsProxy && base !== slot.base) {
+                    error(
+                        "Plugin '" + plugin.name + "' implements '" + base.name + "', but slot '" + slot.name
+                            + "' on host node '" + (if (fromNode !== null && !fromNode.eIsProxy) fromNode.name else "?")
+                            + "' takes '" + slot.base.name + "'",
+                        attachment,
+                        RossystemPackage.Literals.SLOT_ATTACHMENT__PLUGINS,
+                        i,
+                        INCOMPATIBLE_PLUGIN
+                    )
+                }
+            }
+        }
+    }
+
+    if (fromNode !== null && !fromNode.eIsProxy) {
+        for (block : rosNode.extensions) {
+            val desc = PluginRegistry.INSTANCE.blockDescriptor(block.name)
+            val result = ExtensionBlockMerger.mergeWithConflicts(fromNode, rosNode, block.name, desc)
+            for (conflict : result.conflictErrors) {
+                error(conflict, block, null, EXTENSION_MERGE_CONFLICT)
+            }
+        }
+    }
   }
   
 
@@ -318,6 +403,8 @@ class RosSystemValidator extends AbstractRosSystemValidator {
       var connection_def = connection as RosSystemConnectionImpl
       var from_connection = connection_def.from
       var to_connection = connection_def.to
+      var EObject from_type = null
+      var EObject to_type = null
       if (from_connection === null || from_connection.eIsProxy || to_connection === null || to_connection.eIsProxy) {
           return
       }
@@ -350,8 +437,91 @@ class RosSystemValidator extends AbstractRosSystemValidator {
       }
 
       if (from_type !== to_type){
-          error("A connection can only be formed by interfaces with the same type, "+from_connection.name+" and "+to_connection.name+" have different types.", null, TYPE_NOT_MATCH)
+          // The same type can be defined in several model files, and each side of the connection
+          // may resolve to a different one of them.
+          if (!isSameTypeName(from_type, to_type)) {
+              error("A connection can only be formed by interfaces with the same type, "+from_connection.name+" and "+to_connection.name+" have different types.", null, TYPE_NOT_MATCH)
+          } else {
+              val fromSpec = from_type as SpecBase
+              val toSpec = to_type as SpecBase
+              if (definitionSignature(fromSpec) != definitionSignature(toSpec)) {
+                  warning("The type " + qualifiedTypeName(fromSpec) + " connecting " + from_connection.name + " and " + to_connection.name
+                      + " is defined differently in " + fileName(fromSpec) + " and " + fileName(toSpec) + ".",
+                      null, TYPE_DEFINITION_DIFFERS)
+              }
+          }
       }
+  }
+
+  def private boolean isSameTypeName(EObject first, EObject second) {
+      if (!(first instanceof SpecBase) || !(second instanceof SpecBase) || first.eIsProxy || second.eIsProxy
+          || first.eClass !== second.eClass) {
+          return false
+      }
+      val name = qualifiedTypeName(first as SpecBase)
+      return name !== null && name == qualifiedTypeName(second as SpecBase)
+  }
+
+  /** package/Name, or null for a spec outside a named package. */
+  def private String qualifiedTypeName(SpecBase spec) {
+      val owner = spec.eContainer
+      if (!(owner instanceof ros.Package) || spec.name === null || (owner as ros.Package).name === null) {
+          return null
+      }
+      return (owner as ros.Package).name + "/" + spec.name
+  }
+
+  def private String fileName(SpecBase spec) {
+      val uri = spec.eResource?.URI
+      return if (uri === null) "an unknown file" else URI.decode(uri.lastSegment)
+  }
+
+  /**
+   * The fields of a message, service or action in order: type, array marker and name. Quoting,
+   * the short or full spelling of a referenced type and constant values do not count.
+   */
+  def private List<List<String>> definitionSignature(SpecBase spec) {
+      val List<MessageDefinition> sections = switch (spec) {
+          TopicSpec: newArrayList(spec.message)
+          ServiceSpec: newArrayList(spec.request, spec.response)
+          ActionSpec: newArrayList(spec.goal, spec.result, spec.feedback)
+          default: newArrayList
+      }
+      return sections.map[fieldSignatures(it)].toList
+  }
+
+  def private List<String> fieldSignatures(MessageDefinition definition) {
+      if (definition === null) {
+          return newArrayList
+      }
+      return definition.messagePart.map[
+          val data = it.data ?: ""
+          typeSignature(it.type) + " " + data.split("=").head
+      ].toList
+  }
+
+  def private String typeSignature(AbstractType type) {
+      switch (type) {
+          SizedArray: typeSignature(type.element) + "[" + (if (type.bounded) "<=" else "") + type.size + "]"
+          TopicSpecMsgRef: referencedTypeName(type, type.reference)
+          ArrayTopicSpecMsgRef: referencedTypeName(type, type.reference) + "[]"
+          Header: "std_msgs/Header"
+          case null: ""
+          default: type.eClass.name
+      }
+  }
+
+  def private String referencedTypeName(EObject owner, SpecBase target) {
+      if (target !== null && !target.eIsProxy) {
+          val name = qualifiedTypeName(target)
+          if (name !== null) {
+              return name
+          }
+      }
+      // Unresolved: compare what is written, without quotes, brackets and the msg segment.
+      val node = NodeModelUtils.getNode(owner)
+      return if (node === null) "?"
+          else NodeModelUtils.getTokenText(node).replaceAll("[\"'\\[\\]\\s]", "").replace("/msg/", "/")
   }
 
 /*Check parameter assignments */
@@ -378,6 +548,61 @@ class RosSystemValidator extends AbstractRosSystemValidator {
         "not", "not-equals", "or", "param", "var"
     )
 
+    /** The error for the $(...) expressions of a value written at {@code place}, or null. */
+    private def String substitutionSyntaxProblem(String strVal, String place) {
+        // Check balanced parentheses
+        var depth = 0
+        for (var k = 0; k < strVal.length(); k++) {
+            val c = strVal.substring(k, k + 1)
+            if (c == "(") {
+                depth++
+            } else if (c == ")") {
+                depth--
+            }
+            if (depth < 0) {
+                return "Launch substitution expression in " + place + " has unbalanced parentheses."
+            }
+        }
+        if (depth != 0) {
+            return "Launch substitution expression in " + place + " has unbalanced parentheses."
+        }
+
+        // Check substitution names
+        var idx = strVal.indexOf("$(")
+        while (idx != -1) {
+            val startName = idx + 2
+            var endName = startName
+            while (endName < strVal.length() &&
+                   (Character.isLetterOrDigit(strVal.charAt(endName)) || strVal.substring(endName, endName + 1) == "_" || strVal.substring(endName, endName + 1) == "-")) {
+                endName++
+            }
+            val subName = strVal.substring(startName, endName)
+            if (subName.length == 0 || !KNOWN_SUBSTITUTIONS.contains(subName)) {
+                return "Unknown launch substitution '" + subName + "' in " + place + "."
+            }
+            idx = strVal.indexOf("$(", startName)
+        }
+        return null
+    }
+
+    @Check
+    def void checkLaunchArguments(System system) {
+        val names = new HashSet<String>()
+        for (argument : system.launchArguments) {
+            if (argument.name.nullOrEmpty) {
+                error("A launch argument needs a name.", argument, null)
+            } else if (!names.add(argument.name)) {
+                error("Launch argument '" + argument.name + "' is given more than once.", argument, null)
+            }
+            if (argument.value !== null && argument.value.contains("$(")) {
+                val problem = substitutionSyntaxProblem(argument.value, "launch argument '" + argument.name + "'")
+                if (problem !== null) {
+                    error(problem, argument, null)
+                }
+            }
+        }
+    }
+
     @Check
     def void CheckParameter (RosParameter rosparam){
         if (rosparam === null || rosparam.value === null) {
@@ -386,43 +611,10 @@ class RosSystemValidator extends AbstractRosSystemValidator {
         if (rosparam.value instanceof ParameterString || rosparam.value.eClass.name.contains("ParameterString")) {
             val strVal = (rosparam.value as ParameterString).value
             if (strVal !== null && strVal.contains("$(")) {
-                // Check balanced parentheses
-                var depth = 0
-                var boolean unbalanced = false
-                for (var k = 0; k < strVal.length(); k++) {
-                    val c = strVal.substring(k, k + 1)
-                    if (c == "(") {
-                        depth++
-                    } else if (c == ")") {
-                        depth--
-                        if (depth < 0) {
-                            unbalanced = true
-                        }
-                    }
-                }
-                if (depth != 0) {
-                    unbalanced = true
-                }
-                if (unbalanced) {
-                    error("Launch substitution expression in parameter '" + rosparam.name + "' has unbalanced parentheses.", rosparam, null)
+                val problem = substitutionSyntaxProblem(strVal, "parameter '" + rosparam.name + "'")
+                if (problem !== null) {
+                    error(problem, rosparam, null)
                     return
-                }
-
-                // Check substitution names
-                var idx = strVal.indexOf("$(")
-                while (idx != -1) {
-                    val startName = idx + 2
-                    var endName = startName
-                    while (endName < strVal.length() && 
-                           (Character.isLetterOrDigit(strVal.charAt(endName)) || strVal.substring(endName, endName + 1) == "_" || strVal.substring(endName, endName + 1) == "-")) {
-                        endName++
-                    }
-                    val subName = strVal.substring(startName, endName)
-                    if (subName.length == 0 || !KNOWN_SUBSTITUTIONS.contains(subName)) {
-                        error("Unknown launch substitution '" + subName + "' in parameter '" + rosparam.name + "'.", rosparam, null)
-                        return
-                    }
-                    idx = strVal.indexOf("$(", startName)
                 }
 
                 // Check $(var X) variables are declared as system-level parameters or by an included subsystem
