@@ -3,14 +3,17 @@ package de.fraunhofer.ipa.ros.glsp.handlers;
 import com.google.inject.Inject;
 import de.fraunhofer.ipa.ros.glsp.model.RosModelState;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.ChangeCommand;
 import org.eclipse.glsp.server.emf.EMFOperationHandler;
 import org.eclipse.glsp.server.operations.DeleteOperation;
+import system.Component;
 import system.Connection;
 import system.Process;
 import system.RosInterface;
@@ -120,10 +123,59 @@ public class DeleteRosElementOperationHandler extends EMFOperationHandler<Delete
                     } else if (target instanceof Process proc) {
                         sys.getProcesses().remove(proc);
                     } else if (target instanceof system.SubSystem subSys) {
-                        sys.getComponents().remove(subSys);
+                        removeSubSystem(sys, subSys);
                     }
                 }
             }
         });
+    }
+
+    /**
+     * Removes a subsystem of {@code sys} together with the connections and process members that
+     * point to nodes only reachable through it. Systems another subsystem still includes stay.
+     */
+    private static void removeSubSystem(final system.System sys, final system.SubSystem subSys) {
+        if (!sys.getComponents().contains(subSys)) {
+            return; // a subsystem inside another one belongs to that system's file
+        }
+        Set<system.System> removed = new HashSet<>();
+        collectSystems(subSys, sys, removed);
+        Set<system.System> kept = new HashSet<>();
+        for (Component comp : sys.getComponents()) {
+            if (comp instanceof system.SubSystem other && other != subSys) {
+                collectSystems(other, sys, kept);
+            }
+        }
+        removed.removeAll(kept);
+        removed.remove(sys);
+
+        sys.getConnections().removeIf(conn -> conn instanceof RosSystemConnection sc
+                && (isInside(sc.getFrom(), removed) || isInside(sc.getTo(), removed)));
+        for (Process proc : sys.getProcesses()) {
+            proc.getComponents().removeIf(member -> isInside(member, removed));
+        }
+        sys.getComponents().remove(subSys);
+    }
+
+    private static void collectSystems(final system.SubSystem sub, final EObject context,
+            final Set<system.System> found) {
+        system.System ref = RosElementResolver.referencedSystem(sub, context);
+        if (ref == null || !found.add(ref)) {
+            return;
+        }
+        for (Component comp : ref.getComponents()) {
+            if (comp instanceof system.SubSystem nested) {
+                collectSystems(nested, ref, found);
+            }
+        }
+    }
+
+    private static boolean isInside(final EObject element, final Set<system.System> systems) {
+        for (EObject o = element; o != null; o = o.eContainer()) {
+            if (systems.contains(o)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

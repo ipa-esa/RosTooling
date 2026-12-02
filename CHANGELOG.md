@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Array parameter types in model edits**: adding or editing a parameter keeps the element type and `default:` asked for (`Array[Double]`, or the element type of the default's items) instead of writing `Array [ String ]` without it; a default that does not fit is refused.
 - **Subsystems inside subsystems**: the system diagram shows their nodes.
+- **Deleting a subsystem**: the system diagram also removes the connections and process members that pointed to its nodes. Before, the connections stayed in the model and could no longer be resolved.
 - **Plugins sharing an interface name**: the system diagram draws one port when several plugins of a node declare the same interface. Before, the editor showed an empty canvas. Auto-connect offers such an interface once, so it no longer writes a connection twice.
 - **Exposing a node interface**: the system model editor accepts an `exposeInterface` edit, used by the extension's `ros_add_interface` tool.
 - **Removing a plugin**: deleting a plugin removes only that plugin. Its library artifact is removed with its last plugin.

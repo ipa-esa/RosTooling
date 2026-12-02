@@ -379,6 +379,59 @@ class RosGlspBlock4Test {
         assertTrue(text.contains("planner: # planner comment\n      from: \"nav_pkg.planner_node\"\n    lidar_b:"), text);
     }
     @Test
+    void deletingASubsystemRemovesWhatPointsIntoIt() throws Exception {
+        writeNavPkg();
+        Files.writeString(tempDir.resolve("leaf_sensors.rossystem"), String.join("\n",
+                "leaf_sensors:",
+                "  nodes:",
+                "    lidar:",
+                "      from: \"nav_pkg.lidar_node\"",
+                "      interfaces:",
+                "        - scan: pub-> \"lidar_driver::scan\"",
+                ""));
+        Files.writeString(tempDir.resolve("mid_sensors.rossystem"), String.join("\n",
+                "mid_sensors:",
+                "  subSystems:",
+                "    leaf_sensors",
+                ""));
+        Path sysFile = tempDir.resolve("nav_system.rossystem");
+        Files.writeString(sysFile, String.join("\n",
+                "nav_system:",
+                "  subSystems:",
+                "    mid_sensors",
+                "  processes:",
+                "    main_proc:",
+                "      nodes: [ \"mid_sensors::leaf_sensors::lidar\" , planner ]",
+                "      threads: 2",
+                "  nodes:",
+                "    planner:",
+                "      from: \"nav_pkg.planner_node\"",
+                "      interfaces:",
+                "        - scan_in: sub-> \"local_planner::scan_in\"",
+                "    driver:",
+                "      from: \"nav_pkg.lidar_node\"",
+                "      interfaces:",
+                "        - scan_out: pub-> \"lidar_driver::scan\"",
+                "  connections:",
+                "    - [ \"mid_sensors::leaf_sensors::lidar::scan\" , \"planner::scan_in\" ]",
+                "    - [ \"driver::scan_out\" , \"planner::scan_in\" ]",
+                ""));
+        Session s = open(sysFile, "block4-subdelete");
+        system.System sys = s.state.getRosSystem().orElseThrow();
+        assertEquals(2, sys.getProcesses().get(0).getComponents().size(), "process members must link");
+        assertFalse(((system.RosSystemConnection) sys.getConnections().get(0)).getFrom().eIsProxy());
+
+        exec(s, new DeleteOperation(List.of("//@components.0")));
+
+        String text = save(s, sysFile);
+        assertFalse(text.contains("mid_sensors"), text);
+        assertTrue(text.contains("nodes: [ planner ]"), text);
+        assertTrue(text.contains("[ \"driver::scan_out\" , \"planner::scan_in\" ]")
+                || text.contains("[ scan_out , scan_in ]"), text);
+        assertEquals(1, s.state.getRosSystem().orElseThrow().getConnections().size(), text);
+    }
+
+    @Test
     void textEditsReproduceServerTextWithoutWritingTheFile() throws Exception {
         writeMsgs(tempDir);
         Path ros2 = tempDir.resolve("edits_pkg.ros2");
