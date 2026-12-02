@@ -308,11 +308,7 @@ public final class RosAstNodeModelSerializer {
                     int insertPos = findElementBlockEndOffset(text, lastExistingSubComp);
                     edits.add(new SpanEdit(insertPos, 0, "\n" + stripTrailingNewline(subLines.toString())));
                 } else {
-                    List<INode> anchor = NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__FROM_FILE);
-                    if (anchor.isEmpty()) {
-                        anchor = NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__NAME);
-                    }
-                    int pos = anchor.isEmpty() ? text.indexOf('\n') : findLineEndOffsetWithoutNewline(text, lastNonHiddenOffset(anchor.get(0)));
+                    int pos = findSystemHeaderEndOffset(sys, text);
                     edits.add(new SpanEdit(Math.max(0, pos), 0, "\n  subSystems:\n" + stripTrailingNewline(subLines.toString())));
                 }
             }
@@ -346,7 +342,11 @@ public final class RosAstNodeModelSerializer {
                 int insertPos = findElementBlockEndOffset(text, lastExistingRosNodeComp);
                 edits.add(new SpanEdit(insertPos, 0, "\n" + stripTrailingNewline(nodesBlock.toString())));
             } else {
-                int sysEnd = findSystemNodesInsertionOffset(text, rootNode);
+                // fromFile: and launchArguments: come first, so a new section goes after them
+                int sysEnd = text.contains("\n  nodes:")
+                        || NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__FROM_FILE).isEmpty()
+                        ? findSystemNodesInsertionOffset(text, rootNode)
+                        : findSystemHeaderEndOffset(sys, text);
                 String section = "\n  nodes:\n" + stripTrailingNewline(nodesBlock.toString());
                 edits.add(new SpanEdit(sysEnd, 0, section));
             }
@@ -634,11 +634,7 @@ public final class RosAstNodeModelSerializer {
             }
         }
         if (anchor < 0) {
-            List<INode> header = NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__FROM_FILE);
-            if (header.isEmpty()) {
-                header = NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__NAME);
-            }
-            anchor = header.isEmpty() ? text.indexOf('\n') : findLineEndOffsetWithoutNewline(text, lastNonHiddenOffset(header.get(0)));
+            anchor = findSystemHeaderEndOffset(sys, text);
         }
         edits.add(new SpanEdit(Math.max(0, anchor), 0, "\n  processes:\n" + stripTrailingNewline(blocks.toString())));
     }
@@ -978,6 +974,13 @@ public final class RosAstNodeModelSerializer {
         sb.append(sys.getName()).append(":\n");
         if (sys.getFromFile() != null && !sys.getFromFile().isEmpty()) {
             sb.append("  fromFile: \"").append(sys.getFromFile()).append("\"\n");
+            if (!sys.getLaunchArguments().isEmpty()) {
+                sb.append("  launchArguments:\n");
+                for (system.LaunchArgument argument : sys.getLaunchArguments()) {
+                    sb.append("    - ").append(RosDslText.quote(argument.getName())).append(": ")
+                            .append(RosDslText.quote(argument.getValue())).append("\n");
+                }
+            }
         }
         List<String> subs = new ArrayList<>();
         for (Component c : sys.getComponents()) {
@@ -1312,6 +1315,23 @@ public final class RosAstNodeModelSerializer {
             }
         }
         return findAfterFromOrNamespaceOffset(rosNode, nodeComp, text);
+    }
+
+    /** End of the last line of the system header: its name, fromFile: and launchArguments:. */
+    private static int findSystemHeaderEndOffset(final system.System sys, final String text) {
+        for (int i = sys.getLaunchArguments().size() - 1; i >= 0; i--) {
+            ICompositeNode argumentComp = NodeModelUtils.findActualNodeFor(sys.getLaunchArguments().get(i));
+            if (argumentComp != null) {
+                return findElementBlockEndOffset(text, argumentComp);
+            }
+        }
+        List<INode> header = NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__FROM_FILE);
+        if (header.isEmpty()) {
+            header = NodeModelUtils.findNodesForFeature(sys, RossystemPackage.Literals.SYSTEM__NAME);
+        }
+        return header.isEmpty()
+                ? Math.max(0, text.indexOf('\n'))
+                : findLineEndOffsetWithoutNewline(text, lastNonHiddenOffset(header.get(0)));
     }
 
     private static int findSystemNodesInsertionOffset(final String text, final ICompositeNode rootNode) {

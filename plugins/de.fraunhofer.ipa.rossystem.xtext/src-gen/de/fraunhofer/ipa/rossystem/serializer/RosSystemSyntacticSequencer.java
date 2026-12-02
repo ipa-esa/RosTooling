@@ -481,6 +481,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     components+=SubSystem (ambiguity) components+=SubSystem
 	 *     extensions+=ExtensionBlock (('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'subSystems:' BEGIN (ambiguity) components+=SubSystem
 	 *     fromFile=EString (('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'subSystems:' BEGIN (ambiguity) components+=SubSystem
+	 *     launchArguments+=LaunchArgument END (('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'subSystems:' BEGIN (ambiguity) components+=SubSystem
 	 *     name=AddedKeywordName BEGIN (('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'subSystems:' BEGIN (ambiguity) components+=SubSystem
 	 *     name=EString ':' BEGIN (('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'subSystems:' BEGIN (ambiguity) components+=SubSystem
 	 
@@ -554,6 +555,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 * This ambiguous syntax occurs at:
 	 *     extensions+=ExtensionBlock (('subSystems:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'processes:' BEGIN (ambiguity) processes+=Process
 	 *     fromFile=EString (('subSystems:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'processes:' BEGIN (ambiguity) processes+=Process
+	 *     launchArguments+=LaunchArgument END (('subSystems:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'processes:' BEGIN (ambiguity) processes+=Process
 	 *     name=AddedKeywordName BEGIN (('subSystems:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'processes:' BEGIN (ambiguity) processes+=Process
 	 *     name=EString ':' BEGIN (('subSystems:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'processes:' BEGIN (ambiguity) processes+=Process
 	 *     processes+=Process (ambiguity) processes+=Process
@@ -629,6 +631,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     components+=RosNode (ambiguity) components+=RosNode
 	 *     extensions+=ExtensionBlock (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'nodes:' BEGIN (ambiguity) components+=RosNode
 	 *     fromFile=EString (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'nodes:' BEGIN (ambiguity) components+=RosNode
+	 *     launchArguments+=LaunchArgument END (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'nodes:' BEGIN (ambiguity) components+=RosNode
 	 *     name=AddedKeywordName BEGIN (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'nodes:' BEGIN (ambiguity) components+=RosNode
 	 *     name=EString ':' BEGIN (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('parameters:' BEGIN END) | ('connections:' BEGIN END))* 'nodes:' BEGIN (ambiguity) components+=RosNode
 	 
@@ -702,6 +705,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 * This ambiguous syntax occurs at:
 	 *     extensions+=ExtensionBlock (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('connections:' BEGIN END))* 'parameters:' BEGIN (ambiguity) parameter+=Parameter
 	 *     fromFile=EString (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('connections:' BEGIN END))* 'parameters:' BEGIN (ambiguity) parameter+=Parameter
+	 *     launchArguments+=LaunchArgument END (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('connections:' BEGIN END))* 'parameters:' BEGIN (ambiguity) parameter+=Parameter
 	 *     name=AddedKeywordName BEGIN (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('connections:' BEGIN END))* 'parameters:' BEGIN (ambiguity) parameter+=Parameter
 	 *     name=EString ':' BEGIN (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('connections:' BEGIN END))* 'parameters:' BEGIN (ambiguity) parameter+=Parameter
 	 *     parameter+=Parameter (ambiguity) parameter+=Parameter
@@ -777,6 +781,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     connections+=Connection (ambiguity) connections+=Connection
 	 *     extensions+=ExtensionBlock (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END))* 'connections:' BEGIN (ambiguity) connections+=Connection
 	 *     fromFile=EString (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END))* 'connections:' BEGIN (ambiguity) connections+=Connection
+	 *     launchArguments+=LaunchArgument END (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END))* 'connections:' BEGIN (ambiguity) connections+=Connection
 	 *     name=AddedKeywordName BEGIN (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END))* 'connections:' BEGIN (ambiguity) connections+=Connection
 	 *     name=EString ':' BEGIN (('subSystems:' BEGIN END) | ('processes:' BEGIN END) | ('nodes:' BEGIN END) | ('parameters:' BEGIN END))* 'connections:' BEGIN (ambiguity) connections+=Connection
 	 
@@ -912,6 +917,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     components+=SubSystem END (ambiguity) ('subSystems:' BEGIN END (ambiguity))* extensions+=ExtensionBlock
 	 *     extensions+=ExtensionBlock (ambiguity) 'subSystems:' BEGIN (END (ambiguity) 'subSystems:' BEGIN)* components+=SubSystem
 	 *     fromFile=EString (ambiguity) 'subSystems:' BEGIN (END (ambiguity) 'subSystems:' BEGIN)* components+=SubSystem
+	 *     launchArguments+=LaunchArgument END (ambiguity) 'subSystems:' BEGIN (END (ambiguity) 'subSystems:' BEGIN)* components+=SubSystem
 	 *     name=AddedKeywordName BEGIN (ambiguity) 'subSystems:' BEGIN (END (ambiguity) 'subSystems:' BEGIN)* components+=SubSystem
 	 *     name=EString ':' BEGIN (ambiguity) 'subSystems:' BEGIN (END (ambiguity) 'subSystems:' BEGIN)* components+=SubSystem
 	 
@@ -931,6 +937,8 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     extensions+=ExtensionBlock (ambiguity) extensions+=ExtensionBlock
 	 *     fromFile=EString (ambiguity) END (rule end)
 	 *     fromFile=EString (ambiguity) extensions+=ExtensionBlock
+	 *     launchArguments+=LaunchArgument END (ambiguity) END (rule end)
+	 *     launchArguments+=LaunchArgument END (ambiguity) extensions+=ExtensionBlock
 	 *     name=AddedKeywordName BEGIN (ambiguity) END (rule end)
 	 *     name=AddedKeywordName BEGIN (ambiguity) extensions+=ExtensionBlock
 	 *     name=EString ':' BEGIN (ambiguity) END (rule end)
@@ -950,6 +958,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 * This ambiguous syntax occurs at:
 	 *     extensions+=ExtensionBlock (ambiguity) 'processes:' BEGIN (END (ambiguity) 'processes:' BEGIN)* processes+=Process
 	 *     fromFile=EString (ambiguity) 'processes:' BEGIN (END (ambiguity) 'processes:' BEGIN)* processes+=Process
+	 *     launchArguments+=LaunchArgument END (ambiguity) 'processes:' BEGIN (END (ambiguity) 'processes:' BEGIN)* processes+=Process
 	 *     name=AddedKeywordName BEGIN (ambiguity) 'processes:' BEGIN (END (ambiguity) 'processes:' BEGIN)* processes+=Process
 	 *     name=EString ':' BEGIN (ambiguity) 'processes:' BEGIN (END (ambiguity) 'processes:' BEGIN)* processes+=Process
 	 *     processes+=Process END (ambiguity) ('processes:' BEGIN END (ambiguity))* END (rule end)
@@ -969,6 +978,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 * This ambiguous syntax occurs at:
 	 *     extensions+=ExtensionBlock (ambiguity) 'parameters:' BEGIN (END (ambiguity) 'parameters:' BEGIN)* parameter+=Parameter
 	 *     fromFile=EString (ambiguity) 'parameters:' BEGIN (END (ambiguity) 'parameters:' BEGIN)* parameter+=Parameter
+	 *     launchArguments+=LaunchArgument END (ambiguity) 'parameters:' BEGIN (END (ambiguity) 'parameters:' BEGIN)* parameter+=Parameter
 	 *     name=AddedKeywordName BEGIN (ambiguity) 'parameters:' BEGIN (END (ambiguity) 'parameters:' BEGIN)* parameter+=Parameter
 	 *     name=EString ':' BEGIN (ambiguity) 'parameters:' BEGIN (END (ambiguity) 'parameters:' BEGIN)* parameter+=Parameter
 	 *     parameter+=Parameter END (ambiguity) ('parameters:' BEGIN END (ambiguity))* END (rule end)
@@ -990,6 +1000,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     components+=RosNode END (ambiguity) ('nodes:' BEGIN END (ambiguity))* extensions+=ExtensionBlock
 	 *     extensions+=ExtensionBlock (ambiguity) 'nodes:' BEGIN (END (ambiguity) 'nodes:' BEGIN)* components+=RosNode
 	 *     fromFile=EString (ambiguity) 'nodes:' BEGIN (END (ambiguity) 'nodes:' BEGIN)* components+=RosNode
+	 *     launchArguments+=LaunchArgument END (ambiguity) 'nodes:' BEGIN (END (ambiguity) 'nodes:' BEGIN)* components+=RosNode
 	 *     name=AddedKeywordName BEGIN (ambiguity) 'nodes:' BEGIN (END (ambiguity) 'nodes:' BEGIN)* components+=RosNode
 	 *     name=EString ':' BEGIN (ambiguity) 'nodes:' BEGIN (END (ambiguity) 'nodes:' BEGIN)* components+=RosNode
 	 
@@ -1009,6 +1020,7 @@ public class RosSystemSyntacticSequencer extends AbstractSyntacticSequencer {
 	 *     connections+=Connection END (ambiguity) ('connections:' BEGIN END (ambiguity))* extensions+=ExtensionBlock
 	 *     extensions+=ExtensionBlock (ambiguity) 'connections:' BEGIN (END (ambiguity) 'connections:' BEGIN)* connections+=Connection
 	 *     fromFile=EString (ambiguity) 'connections:' BEGIN (END (ambiguity) 'connections:' BEGIN)* connections+=Connection
+	 *     launchArguments+=LaunchArgument END (ambiguity) 'connections:' BEGIN (END (ambiguity) 'connections:' BEGIN)* connections+=Connection
 	 *     name=AddedKeywordName BEGIN (ambiguity) 'connections:' BEGIN (END (ambiguity) 'connections:' BEGIN)* connections+=Connection
 	 *     name=EString ':' BEGIN (ambiguity) 'connections:' BEGIN (END (ambiguity) 'connections:' BEGIN)* connections+=Connection
 	 

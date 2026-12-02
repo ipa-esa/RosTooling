@@ -468,6 +468,47 @@ class RosGlspBlock4Test {
         assertTrue(change.newText.contains("out: # out comment\n          type: \"nav_msgs/msg/Twist\"\n          active_in: [ Active ]\n          qos:\n            profile: sensor_qos"), change.newText);
         assertFalse(s.state.getXtextResource().orElseThrow().getParseResult().hasSyntaxErrors(), change.newText);
     }
+    @Test
+    void newSectionsGoAfterFromFileAndItsLaunchArguments() throws Exception {
+        writeNavPkg();
+        Files.writeString(tempDir.resolve("leaf_sensors.rossystem"), String.join("\n",
+                "leaf_sensors:",
+                "  nodes:",
+                "    lidar:",
+                "      from: \"nav_pkg.lidar_node\"",
+                ""));
+        Path sysFile = tempDir.resolve("wrapped.rossystem");
+        Files.writeString(sysFile, String.join("\n",
+                "wrapped:",
+                "  fromFile: \"nav_pkg/launch/nav.launch.py\"",
+                "  launchArguments:",
+                "    - \"table\": \"false\" # kept",
+                "    - \"rviz\": \"true\"",
+                ""));
+        Session s = open(sysFile, "block4-launchargs");
+        Map<String, String> sub = new HashMap<>();
+        sub.put("system", "leaf_sensors");
+        exec(s, new org.eclipse.glsp.server.operations.CreateNodeOperation(RosModelTypes.SUBSYSTEM_NODE, null, null, sub));
+        Map<String, String> node = new HashMap<>();
+        node.put("nodeName", "planner");
+        node.put("from", "nav_pkg.planner_node");
+        exec(s, new org.eclipse.glsp.server.operations.CreateNodeOperation(RosModelTypes.ROS_NODE, null, null, node));
+        Map<String, String> proc = new HashMap<>();
+        proc.put("processName", "container");
+        proc.put("nodes", "planner");
+        exec(s, new org.eclipse.glsp.server.operations.CreateNodeOperation(RosModelTypes.PROCESS_NODE, null, null, proc));
+
+        String text = save(s, sysFile);
+        assertTrue(text.startsWith("wrapped:\n  fromFile: \"nav_pkg/launch/nav.launch.py\"\n  launchArguments:\n"
+                + "    - \"table\": \"false\" # kept\n    - \"rviz\": \"true\"\n"), text);
+        system.System sys = s.state.getRosSystem().orElseThrow();
+        assertEquals(2, sys.getLaunchArguments().size(), text);
+        assertEquals(2, sys.getComponents().size(), text);
+        assertEquals(1, sys.getProcesses().size(), text);
+        assertTrue(de.fraunhofer.ipa.ros.glsp.model.RosAstNodeModelSerializer.serializeFullSystem(sys)
+                .contains("  launchArguments:\n    - \"table\": \"false\"\n"));
+    }
+
     private Path writeNavPkg() throws Exception {
         writeMsgs(tempDir);
         Path p = tempDir.resolve("nav_pkg.ros2");

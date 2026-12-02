@@ -18,6 +18,7 @@ import ros.RosPackage;
 import system.Component;
 import system.Connection;
 import system.InterfaceReference;
+import system.LaunchArgument;
 import system.RosActionClientReference;
 import system.RosActionConnection;
 import system.RosActionServerReference;
@@ -46,51 +47,58 @@ import system.SubSystem;
  * @generated
  */
 public class RossystemPackageImpl extends EPackageImpl implements RossystemPackage {
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass systemEClass = null;
+	private EClass systemEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rossystemEClass = null;
+	private EClass rossystemEClass = null;
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass processEClass = null;
+	private EClass processEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass componentEClass = null;
+	private EClass componentEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass connectionEClass = null;
+	private EClass connectionEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosNodeEClass = null;
+	private EClass rosNodeEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass launchArgumentEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	private EClass slotAttachmentEClass = null;
@@ -100,114 +108,114 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosInterfaceEClass = null;
+	private EClass rosInterfaceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass interfaceReferenceEClass = null;
+	private EClass interfaceReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosPublisherReferenceEClass = null;
+	private EClass rosPublisherReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosSubscriberReferenceEClass = null;
+	private EClass rosSubscriberReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosServiceServerReferenceEClass = null;
+	private EClass rosServiceServerReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosServiceClientReferenceEClass = null;
+	private EClass rosServiceClientReferenceEClass = null;
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosActionServerReferenceEClass = null;
+	private EClass rosActionServerReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosActionClientReferenceEClass = null;
+	private EClass rosActionClientReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosParameterReferenceEClass = null;
+	private EClass rosParameterReferenceEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosParameterEClass = null;
+	private EClass rosParameterEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosSystemConnectionEClass = null;
+	private EClass rosSystemConnectionEClass = null;
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosConnectionEClass = null;
+	private EClass rosConnectionEClass = null;
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosTopicConnectionEClass = null;
+	private EClass rosTopicConnectionEClass = null;
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosServiceConnectionEClass = null;
+	private EClass rosServiceConnectionEClass = null;
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass rosActionConnectionEClass = null;
+	private EClass rosActionConnectionEClass = null;
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private EClass subSystemEClass = null;
+	private EClass subSystemEClass = null;
 
-                                                                /**
+	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
 	 * {@link org.eclipse.emf.ecore.EPackage.Registry EPackage.Registry} by the package
 	 * package URI value.
@@ -216,35 +224,35 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 	 * initialization of the package, or returns the registered package,
 	 * if one already exists.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @see org.eclipse.emf.ecore.EPackage.Registry
 	 * @see system.RossystemPackage#eNS_URI
 	 * @see #init()
 	 * @generated
 	 */
-    private RossystemPackageImpl() {
+	private RossystemPackageImpl() {
 		super(eNS_URI, RossystemFactory.eINSTANCE);
 	}
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private static boolean isInited = false;
+	private static boolean isInited = false;
 
-    /**
+	/**
 	 * Creates, registers, and initializes the <b>Package</b> for this model, and for any others upon which it depends.
 	 *
 	 * <p>This method is used to initialize {@link RossystemPackage#eINSTANCE} when that field is accessed.
 	 * Clients should not invoke it directly. Instead, they should simply access that field to obtain the package.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @see #eNS_URI
 	 * @see #createPackageContents()
 	 * @see #initializePackageContents()
 	 * @generated
 	 */
-    public static RossystemPackage init() {
+	public static RossystemPackage init() {
 		if (isInited) return (RossystemPackage)EPackage.Registry.INSTANCE.getEPackage(RossystemPackage.eNS_URI);
 
 		// Obtain or create and register package
@@ -272,207 +280,217 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		return theRossystemPackage;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getSystem() {
+	@Override
+	public EClass getSystem() {
 		return systemEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getSystem_Name() {
+	@Override
+	public EAttribute getSystem_Name() {
 		return (EAttribute)systemEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getSystem_FromFile() {
+	@Override
+	public EAttribute getSystem_FromFile() {
 		return (EAttribute)systemEClass.getEStructuralFeatures().get(1);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getSystem_Processes() {
+	@Override
+	public EReference getSystem_Processes() {
 		return (EReference)systemEClass.getEStructuralFeatures().get(2);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getSystem_Components() {
+	@Override
+	public EReference getSystem_Components() {
 		return (EReference)systemEClass.getEStructuralFeatures().get(3);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getSystem_Connections() {
+	@Override
+	public EReference getSystem_Connections() {
 		return (EReference)systemEClass.getEStructuralFeatures().get(4);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getSystem_Parameter() {
+	@Override
+	public EReference getSystem_Parameter() {
 		return (EReference)systemEClass.getEStructuralFeatures().get(5);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRossystem() {
+	@Override
+	public EReference getSystem_LaunchArguments() {
+		return (EReference)systemEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getRossystem() {
 		return rossystemEClass;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getProcess() {
+	@Override
+	public EClass getProcess() {
 		return processEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getProcess_Name() {
+	@Override
+	public EAttribute getProcess_Name() {
 		return (EAttribute)processEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getProcess_Threads() {
+	@Override
+	public EAttribute getProcess_Threads() {
 		return (EAttribute)processEClass.getEStructuralFeatures().get(1);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getProcess_Components() {
+	@Override
+	public EReference getProcess_Components() {
 		return (EReference)processEClass.getEStructuralFeatures().get(2);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getComponent() {
+	@Override
+	public EClass getComponent() {
 		return componentEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getConnection() {
+	@Override
+	public EClass getConnection() {
 		return connectionEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosNode() {
+	@Override
+	public EClass getRosNode() {
 		return rosNodeEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getRosNode_Name() {
+	@Override
+	public EAttribute getRosNode_Name() {
 		return (EAttribute)rosNodeEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getRosNode_Namespace() {
+	@Override
+	public EAttribute getRosNode_Namespace() {
 		return (EAttribute)rosNodeEClass.getEStructuralFeatures().get(1);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosNode_From() {
+	@Override
+	public EReference getRosNode_From() {
 		return (EReference)rosNodeEClass.getEStructuralFeatures().get(2);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosNode_Rosinterfaces() {
+	@Override
+	public EReference getRosNode_Rosinterfaces() {
 		return (EReference)rosNodeEClass.getEStructuralFeatures().get(3);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosNode_Rosparameters() {
+	@Override
+	public EReference getRosNode_Rosparameters() {
 		return (EReference)rosNodeEClass.getEStructuralFeatures().get(4);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
@@ -482,12 +500,42 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		return (EReference)rosNodeEClass.getEStructuralFeatures().get(5);
 	}
 
-				/**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
+	@Override
+	public EClass getLaunchArgument() {
+		return launchArgumentEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLaunchArgument_Name() {
+		return (EAttribute)launchArgumentEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLaunchArgument_Value() {
+		return (EAttribute)launchArgumentEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getSlotAttachment() {
 		return slotAttachmentEClass;
 	}
@@ -518,395 +566,395 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 	 * @generated
 	 */
 	@Override
-    public EClass getRosInterface() {
+	public EClass getRosInterface() {
 		return rosInterfaceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getRosInterface_Name() {
+	@Override
+	public EAttribute getRosInterface_Name() {
 		return (EAttribute)rosInterfaceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosInterface_Reference() {
+	@Override
+	public EReference getRosInterface_Reference() {
 		return (EReference)rosInterfaceEClass.getEStructuralFeatures().get(1);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getInterfaceReference() {
+	@Override
+	public EClass getInterfaceReference() {
 		return interfaceReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosPublisherReference() {
+	@Override
+	public EClass getRosPublisherReference() {
 		return rosPublisherReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosPublisherReference_From() {
+	@Override
+	public EReference getRosPublisherReference_From() {
 		return (EReference)rosPublisherReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosSubscriberReference() {
+	@Override
+	public EClass getRosSubscriberReference() {
 		return rosSubscriberReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosSubscriberReference_From() {
+	@Override
+	public EReference getRosSubscriberReference_From() {
 		return (EReference)rosSubscriberReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosServiceServerReference() {
+	@Override
+	public EClass getRosServiceServerReference() {
 		return rosServiceServerReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosServiceServerReference_From() {
+	@Override
+	public EReference getRosServiceServerReference_From() {
 		return (EReference)rosServiceServerReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosServiceClientReference() {
+	@Override
+	public EClass getRosServiceClientReference() {
 		return rosServiceClientReferenceEClass;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosServiceClientReference_From() {
+	@Override
+	public EReference getRosServiceClientReference_From() {
 		return (EReference)rosServiceClientReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosActionServerReference() {
+	@Override
+	public EClass getRosActionServerReference() {
 		return rosActionServerReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosActionServerReference_From() {
+	@Override
+	public EReference getRosActionServerReference_From() {
 		return (EReference)rosActionServerReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosActionClientReference() {
+	@Override
+	public EClass getRosActionClientReference() {
 		return rosActionClientReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosActionClientReference_From() {
+	@Override
+	public EReference getRosActionClientReference_From() {
 		return (EReference)rosActionClientReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosParameterReference() {
+	@Override
+	public EClass getRosParameterReference() {
 		return rosParameterReferenceEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosParameterReference_From() {
+	@Override
+	public EReference getRosParameterReference_From() {
 		return (EReference)rosParameterReferenceEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosParameter() {
+	@Override
+	public EClass getRosParameter() {
 		return rosParameterEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EAttribute getRosParameter_Name() {
+	@Override
+	public EAttribute getRosParameter_Name() {
 		return (EAttribute)rosParameterEClass.getEStructuralFeatures().get(0);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosParameter_Value() {
+	@Override
+	public EReference getRosParameter_Value() {
 		return (EReference)rosParameterEClass.getEStructuralFeatures().get(1);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosParameter_From() {
+	@Override
+	public EReference getRosParameter_From() {
 		return (EReference)rosParameterEClass.getEStructuralFeatures().get(2);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosSystemConnection() {
+	@Override
+	public EClass getRosSystemConnection() {
 		return rosSystemConnectionEClass;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosSystemConnection_From() {
+	@Override
+	public EReference getRosSystemConnection_From() {
 		return (EReference)rosSystemConnectionEClass.getEStructuralFeatures().get(0);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosSystemConnection_To() {
+	@Override
+	public EReference getRosSystemConnection_To() {
 		return (EReference)rosSystemConnectionEClass.getEStructuralFeatures().get(1);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosConnection() {
+	@Override
+	public EClass getRosConnection() {
 		return rosConnectionEClass;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosTopicConnection() {
+	@Override
+	public EClass getRosTopicConnection() {
 		return rosTopicConnectionEClass;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosTopicConnection_From() {
+	@Override
+	public EReference getRosTopicConnection_From() {
 		return (EReference)rosTopicConnectionEClass.getEStructuralFeatures().get(0);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosTopicConnection_To() {
+	@Override
+	public EReference getRosTopicConnection_To() {
 		return (EReference)rosTopicConnectionEClass.getEStructuralFeatures().get(1);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosServiceConnection() {
+	@Override
+	public EClass getRosServiceConnection() {
 		return rosServiceConnectionEClass;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosServiceConnection_From() {
+	@Override
+	public EReference getRosServiceConnection_From() {
 		return (EReference)rosServiceConnectionEClass.getEStructuralFeatures().get(0);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosServiceConnection_To() {
+	@Override
+	public EReference getRosServiceConnection_To() {
 		return (EReference)rosServiceConnectionEClass.getEStructuralFeatures().get(1);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getRosActionConnection() {
+	@Override
+	public EClass getRosActionConnection() {
 		return rosActionConnectionEClass;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosActionConnection_From() {
+	@Override
+	public EReference getRosActionConnection_From() {
 		return (EReference)rosActionConnectionEClass.getEStructuralFeatures().get(0);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getRosActionConnection_To() {
+	@Override
+	public EReference getRosActionConnection_To() {
 		return (EReference)rosActionConnectionEClass.getEStructuralFeatures().get(1);
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EClass getSubSystem() {
+	@Override
+	public EClass getSubSystem() {
 		return subSystemEClass;
 	}
 
-                                                                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EReference getSubSystem_System() {
+	@Override
+	public EReference getSubSystem_System() {
 		return (EReference)subSystemEClass.getEStructuralFeatures().get(0);
 	}
 
-                                                                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RossystemFactory getRossystemFactory() {
+	@Override
+	public RossystemFactory getRossystemFactory() {
 		return (RossystemFactory)getEFactoryInstance();
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private boolean isCreated = false;
+	private boolean isCreated = false;
 
-    /**
+	/**
 	 * Creates the meta-model objects for the package.  This method is
 	 * guarded to have no affect on any invocation but its first.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    public void createPackageContents() {
+	public void createPackageContents() {
 		if (isCreated) return;
 		isCreated = true;
 
@@ -918,6 +966,7 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		createEReference(systemEClass, SYSTEM__COMPONENTS);
 		createEReference(systemEClass, SYSTEM__CONNECTIONS);
 		createEReference(systemEClass, SYSTEM__PARAMETER);
+		createEReference(systemEClass, SYSTEM__LAUNCH_ARGUMENTS);
 
 		rossystemEClass = createEClass(ROSSYSTEM);
 
@@ -937,6 +986,10 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		createEReference(rosNodeEClass, ROS_NODE__ROSINTERFACES);
 		createEReference(rosNodeEClass, ROS_NODE__ROSPARAMETERS);
 		createEReference(rosNodeEClass, ROS_NODE__SLOTS);
+
+		launchArgumentEClass = createEClass(LAUNCH_ARGUMENT);
+		createEAttribute(launchArgumentEClass, LAUNCH_ARGUMENT__NAME);
+		createEAttribute(launchArgumentEClass, LAUNCH_ARGUMENT__VALUE);
 
 		slotAttachmentEClass = createEClass(SLOT_ATTACHMENT);
 		createEReference(slotAttachmentEClass, SLOT_ATTACHMENT__SLOT);
@@ -996,21 +1049,21 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		createEReference(subSystemEClass, SUB_SYSTEM__SYSTEM);
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    private boolean isInitialized = false;
+	private boolean isInitialized = false;
 
-    /**
+	/**
 	 * Complete the initialization of the package and its meta-model.  This
 	 * method is guarded to have no affect on any invocation but its first.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    public void initializePackageContents() {
+	public void initializePackageContents() {
 		if (isInitialized) return;
 		isInitialized = true;
 
@@ -1055,6 +1108,7 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		initEReference(getSystem_Components(), this.getComponent(), null, "components", null, 0, -1, system.System.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getSystem_Connections(), this.getConnection(), null, "connections", null, 0, -1, system.System.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getSystem_Parameter(), theRosPackage.getParameter(), null, "parameter", null, 0, -1, system.System.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEReference(getSystem_LaunchArguments(), this.getLaunchArgument(), null, "launchArguments", null, 0, -1, system.System.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(rossystemEClass, Rossystem.class, "Rossystem", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
@@ -1074,6 +1128,10 @@ public class RossystemPackageImpl extends EPackageImpl implements RossystemPacka
 		initEReference(getRosNode_Rosinterfaces(), this.getRosInterface(), null, "rosinterfaces", null, 0, -1, RosNode.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getRosNode_Rosparameters(), this.getRosParameter(), null, "rosparameters", null, 0, -1, RosNode.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getRosNode_Slots(), this.getSlotAttachment(), null, "slots", null, 0, -1, RosNode.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(launchArgumentEClass, LaunchArgument.class, "LaunchArgument", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getLaunchArgument_Name(), ecorePackage.getEString(), "name", null, 1, 1, LaunchArgument.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLaunchArgument_Value(), ecorePackage.getEString(), "value", null, 1, 1, LaunchArgument.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(slotAttachmentEClass, SlotAttachment.class, "SlotAttachment", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getSlotAttachment_Slot(), theRosPackage.getPluginSlot(), null, "slot", null, 1, 1, SlotAttachment.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);

@@ -15,6 +15,8 @@ RelativeNamespace : 'RelativeNamespace';
 
 PrivateNamespace : 'PrivateNamespace';
 
+LaunchArguments : 'launchArguments:';
+
 GlobalNamespace : 'GlobalNamespace';
 
 ParameterAny : 'ParameterAny';

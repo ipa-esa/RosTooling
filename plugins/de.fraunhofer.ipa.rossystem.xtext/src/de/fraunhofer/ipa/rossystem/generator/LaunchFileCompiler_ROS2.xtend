@@ -60,10 +60,10 @@ from launch_ros.actions import ComposableNodeContainer
 from launch_ros.descriptions import ComposableNode
 «ENDIF»
 from launch_ros.parameter_descriptions import ParameterValue
-«IF hasSubstitutionValues(system) || hasPluginIncludeSubstitutions(pluginIncludes)»from launch.frontend.parse_substitution import parse_substitution«ENDIF»
+«IF hasSubstitutionValues(system) || hasLaunchArgumentSubstitutions(system) || hasPluginIncludeSubstitutions(pluginIncludes)»from launch.frontend.parse_substitution import parse_substitution«ENDIF»
 «IF !getSubsystems(system).empty || !pluginIncludes.empty»from ament_index_python.packages import get_package_share_directory«ENDIF»
 «IF !claims.empty»from launch.conditions import UnlessCondition«ENDIF»
-from launch.actions import «IF !pluginIncludes.empty || !claims.empty»GroupAction, «ENDIF»IncludeLaunchDescription, DeclareLaunchArgument
+from launch.actions import «IF !pluginIncludes.empty || !claims.empty || hasLaunchArguments(system)»GroupAction, «ENDIF»IncludeLaunchDescription, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression, PathJoinSubstitution, TextSubstitution
 
@@ -172,8 +172,11 @@ def generate_launch_description():
   «ENDIF»
   «ELSE»
   include_«subsystem.name»«IF isClaimed(claims, subsystem.name)»_native«ENDIF»= IncludeLaunchDescription(
-    PythonLaunchDescriptionSource([get_package_share_directory('«subsystem.fromFile.split("/",2).get(0)»') + '/«subsystem.fromFile.split("/",2).get(1)»'])«IF has_matching_parameters(system, subsystem) || isClaimed(claims, subsystem.name)»,
+    PythonLaunchDescriptionSource([get_package_share_directory('«subsystem.fromFile.split("/",2).get(0)»') + '/«subsystem.fromFile.split("/",2).get(1)»'])«IF has_matching_parameters(system, subsystem) || isClaimed(claims, subsystem.name) || !subsystem.launchArguments.empty»,
     launch_arguments={
+      «FOR argument : getOwnLaunchArguments(system, subsystem)»
+      '«escapePythonString(argument.name)»': «compile_launch_argument_value(argument)»,
+      «ENDFOR»
       «FOR param : system.parameter»«IF subsystem_references_parameter(subsystem, (param as ros.Parameter).name)»
       '«(param as ros.Parameter).name»': LaunchConfiguration('«(param as ros.Parameter).name»'),«ENDIF»«ENDFOR»
       «IF isClaimed(claims, subsystem.name)»
@@ -186,6 +189,12 @@ def generate_launch_description():
     actions=[include_«subsystem.name»_native],
     scoped=True,
     condition=UnlessCondition(LaunchConfiguration('«escapePythonString(claimArgumentOf(claims, subsystem.name))»'))
+  )
+  «ENDIF»
+  «IF !isClaimed(claims, subsystem.name) && !subsystem.launchArguments.empty»
+  include_«subsystem.name» = GroupAction(
+    actions=[include_«subsystem.name»],
+    scoped=True
   )
   «ENDIF»
   «ENDIF»«ENDFOR»«IF !pluginIncludes.empty»

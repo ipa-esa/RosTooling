@@ -52,6 +52,12 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		private final Keyword cFromFileKeyword_2_0 = (Keyword)cGroup_2.eContents().get(0);
 		private final Assignment cFromFileAssignment_2_1 = (Assignment)cGroup_2.eContents().get(1);
 		private final RuleCall cFromFileEStringParserRuleCall_2_1_0 = (RuleCall)cFromFileAssignment_2_1.eContents().get(0);
+		private final Group cGroup_2_2 = (Group)cGroup_2.eContents().get(2);
+		private final Keyword cLaunchArgumentsKeyword_2_2_0 = (Keyword)cGroup_2_2.eContents().get(0);
+		private final RuleCall cBEGINTerminalRuleCall_2_2_1 = (RuleCall)cGroup_2_2.eContents().get(1);
+		private final Assignment cLaunchArgumentsAssignment_2_2_2 = (Assignment)cGroup_2_2.eContents().get(2);
+		private final RuleCall cLaunchArgumentsLaunchArgumentParserRuleCall_2_2_2_0 = (RuleCall)cLaunchArgumentsAssignment_2_2_2.eContents().get(0);
+		private final RuleCall cENDTerminalRuleCall_2_2_3 = (RuleCall)cGroup_2_2.eContents().get(3);
 		private final Alternatives cAlternatives_3 = (Alternatives)cGroup.eContents().get(3);
 		private final Group cGroup_3_0 = (Group)cAlternatives_3.eContents().get(0);
 		private final Keyword cSubSystemsKeyword_3_0_0 = (Keyword)cGroup_3_0.eContents().get(0);
@@ -90,7 +96,13 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		//RosSystem returns System:
 		//    (name=EString':' | name=AddedKeywordName)
 		//    BEGIN
-		//        ('fromFile:' fromFile=EString)?
+		//        ('fromFile:' fromFile=EString
+		//            ('launchArguments:'
+		//                BEGIN
+		//                launchArguments+=LaunchArgument+
+		//                END
+		//            )?
+		//        )?
 		//        (
 		//        ('subSystems:'
 		//            BEGIN
@@ -124,7 +136,13 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		
 		//(name=EString':' | name=AddedKeywordName)
 		//BEGIN
-		//    ('fromFile:' fromFile=EString)?
+		//    ('fromFile:' fromFile=EString
+		//        ('launchArguments:'
+		//            BEGIN
+		//            launchArguments+=LaunchArgument+
+		//            END
+		//        )?
+		//    )?
 		//    (
 		//    ('subSystems:'
 		//        BEGIN
@@ -180,7 +198,13 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		//BEGIN
 		public RuleCall getBEGINTerminalRuleCall_1() { return cBEGINTerminalRuleCall_1; }
 		
-		//('fromFile:' fromFile=EString)?
+		//('fromFile:' fromFile=EString
+		//    ('launchArguments:'
+		//        BEGIN
+		//        launchArguments+=LaunchArgument+
+		//        END
+		//    )?
+		//)?
 		public Group getGroup_2() { return cGroup_2; }
 		
 		//'fromFile:'
@@ -191,6 +215,28 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		
 		//EString
 		public RuleCall getFromFileEStringParserRuleCall_2_1_0() { return cFromFileEStringParserRuleCall_2_1_0; }
+		
+		//('launchArguments:'
+		//    BEGIN
+		//    launchArguments+=LaunchArgument+
+		//    END
+		//)?
+		public Group getGroup_2_2() { return cGroup_2_2; }
+		
+		//'launchArguments:'
+		public Keyword getLaunchArgumentsKeyword_2_2_0() { return cLaunchArgumentsKeyword_2_2_0; }
+		
+		//BEGIN
+		public RuleCall getBEGINTerminalRuleCall_2_2_1() { return cBEGINTerminalRuleCall_2_2_1; }
+		
+		//launchArguments+=LaunchArgument+
+		public Assignment getLaunchArgumentsAssignment_2_2_2() { return cLaunchArgumentsAssignment_2_2_2; }
+		
+		//LaunchArgument
+		public RuleCall getLaunchArgumentsLaunchArgumentParserRuleCall_2_2_2_0() { return cLaunchArgumentsLaunchArgumentParserRuleCall_2_2_2_0; }
+		
+		//END
+		public RuleCall getENDTerminalRuleCall_2_2_3() { return cENDTerminalRuleCall_2_2_3; }
 		
 		//(
 		//('subSystems:'
@@ -340,6 +386,68 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		
 		//END
 		public RuleCall getENDTerminalRuleCall_4() { return cENDTerminalRuleCall_4; }
+	}
+	public class LaunchArgumentElements extends AbstractParserRuleElementFinder {
+		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.fraunhofer.ipa.rossystem.RosSystem.LaunchArgument");
+		private final Group cGroup = (Group)rule.eContents().get(1);
+		private final Keyword cHyphenMinusKeyword_0 = (Keyword)cGroup.eContents().get(0);
+		private final Alternatives cAlternatives_1 = (Alternatives)cGroup.eContents().get(1);
+		private final Group cGroup_1_0 = (Group)cAlternatives_1.eContents().get(0);
+		private final Assignment cNameAssignment_1_0_0 = (Assignment)cGroup_1_0.eContents().get(0);
+		private final RuleCall cNameEStringParserRuleCall_1_0_0_0 = (RuleCall)cNameAssignment_1_0_0.eContents().get(0);
+		private final Keyword cColonKeyword_1_0_1 = (Keyword)cGroup_1_0.eContents().get(1);
+		private final Assignment cNameAssignment_1_1 = (Assignment)cAlternatives_1.eContents().get(1);
+		private final RuleCall cNameExtensionColonKeyParserRuleCall_1_1_0 = (RuleCall)cNameAssignment_1_1.eContents().get(0);
+		private final Assignment cNameAssignment_1_2 = (Assignment)cAlternatives_1.eContents().get(2);
+		private final RuleCall cNameAddedKeywordNameParserRuleCall_1_2_0 = (RuleCall)cNameAssignment_1_2.eContents().get(0);
+		private final Assignment cValueAssignment_2 = (Assignment)cGroup.eContents().get(2);
+		private final RuleCall cValueEStringParserRuleCall_2_0 = (RuleCall)cValueAssignment_2.eContents().get(0);
+		
+		//// Passed to the launch file named in fromFile: when this system is included as a subsystem.
+		//// Launch argument names such as namespace or type lex as colon keywords, so those are accepted too.
+		//LaunchArgument returns LaunchArgument:
+		//    '-' (name=EString':' | name=ExtensionColonKey | name=AddedKeywordName) value=EString
+		//;
+		@Override public ParserRule getRule() { return rule; }
+		
+		//'-' (name=EString':' | name=ExtensionColonKey | name=AddedKeywordName) value=EString
+		public Group getGroup() { return cGroup; }
+		
+		//'-'
+		public Keyword getHyphenMinusKeyword_0() { return cHyphenMinusKeyword_0; }
+		
+		//(name=EString':' | name=ExtensionColonKey | name=AddedKeywordName)
+		public Alternatives getAlternatives_1() { return cAlternatives_1; }
+		
+		//name=EString':'
+		public Group getGroup_1_0() { return cGroup_1_0; }
+		
+		//name=EString
+		public Assignment getNameAssignment_1_0_0() { return cNameAssignment_1_0_0; }
+		
+		//EString
+		public RuleCall getNameEStringParserRuleCall_1_0_0_0() { return cNameEStringParserRuleCall_1_0_0_0; }
+		
+		//':'
+		public Keyword getColonKeyword_1_0_1() { return cColonKeyword_1_0_1; }
+		
+		//name=ExtensionColonKey
+		public Assignment getNameAssignment_1_1() { return cNameAssignment_1_1; }
+		
+		//ExtensionColonKey
+		public RuleCall getNameExtensionColonKeyParserRuleCall_1_1_0() { return cNameExtensionColonKeyParserRuleCall_1_1_0; }
+		
+		//name=AddedKeywordName
+		public Assignment getNameAssignment_1_2() { return cNameAssignment_1_2; }
+		
+		//AddedKeywordName
+		public RuleCall getNameAddedKeywordNameParserRuleCall_1_2_0() { return cNameAddedKeywordNameParserRuleCall_1_2_0; }
+		
+		//value=EString
+		public Assignment getValueAssignment_2() { return cValueAssignment_2; }
+		
+		//EString
+		public RuleCall getValueEStringParserRuleCall_2_0() { return cValueEStringParserRuleCall_2_0; }
 	}
 	public class SubSystemElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.fraunhofer.ipa.rossystem.RosSystem.SubSystem");
@@ -1440,15 +1548,23 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 	}
 	public class AddedKeywordNameElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.fraunhofer.ipa.rossystem.RosSystem.AddedKeywordName");
-		private final Keyword cSlotsKeyword = (Keyword)rule.eContents().get(1);
+		private final Alternatives cAlternatives = (Alternatives)rule.eContents().get(1);
+		private final Keyword cSlotsKeyword_0 = (Keyword)cAlternatives.eContents().get(0);
+		private final Keyword cLaunchArgumentsKeyword_1 = (Keyword)cAlternatives.eContents().get(1);
 		
 		//@Override
 		//AddedKeywordName returns ecore::EString:
-		//    'slots:';
+		//    'slots:' | 'launchArguments:';
 		@Override public ParserRule getRule() { return rule; }
 		
+		//'slots:' | 'launchArguments:'
+		public Alternatives getAlternatives() { return cAlternatives; }
+		
 		//'slots:'
-		public Keyword getSlotsKeyword() { return cSlotsKeyword; }
+		public Keyword getSlotsKeyword_0() { return cSlotsKeyword_0; }
+		
+		//'launchArguments:'
+		public Keyword getLaunchArgumentsKeyword_1() { return cLaunchArgumentsKeyword_1; }
 	}
 	public class ExtensionColonKeyElements extends AbstractParserRuleElementFinder {
 		private final ParserRule rule = (ParserRule) GrammarUtil.findRuleForName(getGrammar(), "de.fraunhofer.ipa.rossystem.RosSystem.ExtensionColonKey");
@@ -1526,6 +1642,7 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 	
 	private final SystemElements pSystem;
 	private final RosSystemElements pRosSystem;
+	private final LaunchArgumentElements pLaunchArgument;
 	private final SubSystemElements pSubSystem;
 	private final ProcessElements pProcess;
 	private final RosNodeElements pRosNode;
@@ -1563,6 +1680,7 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 		this.gaTerminals = gaTerminals;
 		this.pSystem = new SystemElements();
 		this.pRosSystem = new RosSystemElements();
+		this.pLaunchArgument = new LaunchArgumentElements();
 		this.pSubSystem = new SubSystemElements();
 		this.pProcess = new ProcessElements();
 		this.pRosNode = new RosNodeElements();
@@ -1631,7 +1749,13 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 	//RosSystem returns System:
 	//    (name=EString':' | name=AddedKeywordName)
 	//    BEGIN
-	//        ('fromFile:' fromFile=EString)?
+	//        ('fromFile:' fromFile=EString
+	//            ('launchArguments:'
+	//                BEGIN
+	//                launchArguments+=LaunchArgument+
+	//                END
+	//            )?
+	//        )?
 	//        (
 	//        ('subSystems:'
 	//            BEGIN
@@ -1667,6 +1791,19 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 	
 	public ParserRule getRosSystemRule() {
 		return getRosSystemAccess().getRule();
+	}
+	
+	//// Passed to the launch file named in fromFile: when this system is included as a subsystem.
+	//// Launch argument names such as namespace or type lex as colon keywords, so those are accepted too.
+	//LaunchArgument returns LaunchArgument:
+	//    '-' (name=EString':' | name=ExtensionColonKey | name=AddedKeywordName) value=EString
+	//;
+	public LaunchArgumentElements getLaunchArgumentAccess() {
+		return pLaunchArgument;
+	}
+	
+	public ParserRule getLaunchArgumentRule() {
+		return getLaunchArgumentAccess().getRule();
 	}
 	
 	//SubSystem returns SubSystem:
@@ -1915,7 +2052,7 @@ public class RosSystemGrammarAccess extends AbstractElementFinder.AbstractGramma
 	
 	//@Override
 	//AddedKeywordName returns ecore::EString:
-	//    'slots:';
+	//    'slots:' | 'launchArguments:';
 	public AddedKeywordNameElements getAddedKeywordNameAccess() {
 		return pAddedKeywordName;
 	}

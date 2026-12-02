@@ -20,6 +20,7 @@ import ros.ParameterDoubleType
 import ros.ParameterIntegerType
 import ros.ParameterListType
 import ros.ParameterValue
+import system.LaunchArgument
 import ros.ParameterStringType
 import ros.ParameterString
 import ros.Plugin
@@ -384,6 +385,38 @@ class GeneratorHelpers {
             }
         }
         return subSystemsList
+    }
+
+    /** True when an included fromFile: subsystem states launchArguments:. */
+    def boolean hasLaunchArguments(System system) {
+        return getSubsystems(system).exists[!fromFile.nullOrEmpty && !launchArguments.empty]
+    }
+
+    def boolean hasLaunchArgumentSubstitutions(System system) {
+        return getSubsystems(system).exists[subsystem |
+            !subsystem.fromFile.nullOrEmpty
+                && getOwnLaunchArguments(system, subsystem).exists[value !== null && value.contains("$(")]
+        ]
+    }
+
+    /**
+     * The launchArguments: of an included subsystem that apply in this launch file. A parameter of the
+     * including system with the same name that is forwarded to the subsystem takes their place.
+     */
+    def List<LaunchArgument> getOwnLaunchArguments(System system, System subsystem) {
+        return subsystem.launchArguments.filter[argument |
+            !(system.parameter.exists[(it as ros.Parameter).name == argument.name]
+                && subsystem_references_parameter(subsystem, argument.name))
+        ].toList
+    }
+
+    /** A launch argument value as Python: a string, or substitutions evaluated at launch time. */
+    def String compile_launch_argument_value(LaunchArgument argument) {
+        val value = argument.value ?: ""
+        if (value.contains("$(")) {
+            return "parse_substitution(\"" + escapePythonString(value) + "\")"
+        }
+        return "\"" + escapePythonString(value) + "\""
     }
 
     def boolean subsystem_references_parameter(System subsystem_system, String param_name) {

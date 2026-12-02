@@ -81,6 +81,7 @@ import ros.PrivateNamespace;
 import ros.RelativeNamespace;
 import ros.RosPackage;
 import ros.TopicSpecMsgRef;
+import system.LaunchArgument;
 import system.RosActionClientReference;
 import system.RosActionConnection;
 import system.RosActionServerReference;
@@ -327,6 +328,9 @@ public class RosSystemSemanticSequencer extends BasicsSemanticSequencer {
 			}
 		else if (epackage == RossystemPackage.eINSTANCE)
 			switch (semanticObject.eClass().getClassifierID()) {
+			case RossystemPackage.LAUNCH_ARGUMENT:
+				sequence_LaunchArgument(context, (LaunchArgument) semanticObject); 
+				return; 
 			case RossystemPackage.PROCESS:
 				sequence_Process(context, (system.Process) semanticObject); 
 				return; 
@@ -382,6 +386,20 @@ public class RosSystemSemanticSequencer extends BasicsSemanticSequencer {
 		if (errorAcceptor != null)
 			errorAcceptor.accept(diagnosticProvider.createInvalidContextOrTypeDiagnostic(semanticObject, context));
 	}
+	
+	/**
+	 * <pre>
+	 * Contexts:
+	 *     LaunchArgument returns LaunchArgument
+	 *
+	 * Constraint:
+	 *     ((name=EString | name=ExtensionColonKey | name=AddedKeywordName) value=EString)
+	 * </pre>
+	 */
+	protected void sequence_LaunchArgument(ISerializationContext context, LaunchArgument semanticObject) {
+		genericSequencer.createSequence(context, semanticObject);
+	}
+	
 	
 	/**
 	 * <pre>
@@ -656,7 +674,7 @@ public class RosSystemSemanticSequencer extends BasicsSemanticSequencer {
 	 * Constraint:
 	 *     (
 	 *         (name=EString | name=AddedKeywordName) 
-	 *         fromFile=EString? 
+	 *         (fromFile=EString launchArguments+=LaunchArgument*)? 
 	 *         components+=SubSystem? 
 	 *         (
 	 *             (processes+=Process | components+=RosNode | parameter+=Parameter | connections+=Connection | extensions+=ExtensionBlock)? 

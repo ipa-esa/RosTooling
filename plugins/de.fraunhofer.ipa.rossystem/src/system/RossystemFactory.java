@@ -13,51 +13,60 @@ import org.eclipse.emf.ecore.EFactory;
  * @generated
  */
 public interface RossystemFactory extends EFactory {
-    /**
+	/**
 	 * The singleton instance of the factory.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    RossystemFactory eINSTANCE = system.impl.RossystemFactoryImpl.init();
+	RossystemFactory eINSTANCE = system.impl.RossystemFactoryImpl.init();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>System</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>System</em>'.
 	 * @generated
 	 */
-    System createSystem();
+	System createSystem();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Rossystem</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Rossystem</em>'.
 	 * @generated
 	 */
-    Rossystem createRossystem();
+	Rossystem createRossystem();
 
-                /**
+	/**
 	 * Returns a new object of class '<em>Process</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Process</em>'.
 	 * @generated
 	 */
-    Process createProcess();
+	Process createProcess();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Node</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Node</em>'.
 	 * @generated
 	 */
-    RosNode createRosNode();
+	RosNode createRosNode();
 
-    /**
+	/**
+	 * Returns a new object of class '<em>Launch Argument</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Launch Argument</em>'.
+	 * @generated
+	 */
+	LaunchArgument createLaunchArgument();
+
+	/**
 	 * Returns a new object of class '<em>Slot Attachment</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -69,154 +78,154 @@ public interface RossystemFactory extends EFactory {
 	/**
 	 * Returns a new object of class '<em>Ros Interface</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Interface</em>'.
 	 * @generated
 	 */
-    RosInterface createRosInterface();
+	RosInterface createRosInterface();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Interface Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Interface Reference</em>'.
 	 * @generated
 	 */
-    InterfaceReference createInterfaceReference();
+	InterfaceReference createInterfaceReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Publisher Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Publisher Reference</em>'.
 	 * @generated
 	 */
-    RosPublisherReference createRosPublisherReference();
+	RosPublisherReference createRosPublisherReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Subscriber Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Subscriber Reference</em>'.
 	 * @generated
 	 */
-    RosSubscriberReference createRosSubscriberReference();
+	RosSubscriberReference createRosSubscriberReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Service Server Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Service Server Reference</em>'.
 	 * @generated
 	 */
-    RosServiceServerReference createRosServiceServerReference();
+	RosServiceServerReference createRosServiceServerReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Service Client Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Service Client Reference</em>'.
 	 * @generated
 	 */
-    RosServiceClientReference createRosServiceClientReference();
+	RosServiceClientReference createRosServiceClientReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Action Server Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Action Server Reference</em>'.
 	 * @generated
 	 */
-    RosActionServerReference createRosActionServerReference();
+	RosActionServerReference createRosActionServerReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Action Client Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Action Client Reference</em>'.
 	 * @generated
 	 */
-    RosActionClientReference createRosActionClientReference();
+	RosActionClientReference createRosActionClientReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Parameter Reference</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Parameter Reference</em>'.
 	 * @generated
 	 */
-    RosParameterReference createRosParameterReference();
+	RosParameterReference createRosParameterReference();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Parameter</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Parameter</em>'.
 	 * @generated
 	 */
-    RosParameter createRosParameter();
+	RosParameter createRosParameter();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros System Connection</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros System Connection</em>'.
 	 * @generated
 	 */
-    RosSystemConnection createRosSystemConnection();
+	RosSystemConnection createRosSystemConnection();
 
-                /**
+	/**
 	 * Returns a new object of class '<em>Ros Connection</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Connection</em>'.
 	 * @generated
 	 */
-    RosConnection createRosConnection();
+	RosConnection createRosConnection();
 
-    /**
+	/**
 	 * Returns a new object of class '<em>Ros Topic Connection</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Topic Connection</em>'.
 	 * @generated
 	 */
-    RosTopicConnection createRosTopicConnection();
+	RosTopicConnection createRosTopicConnection();
 
-                /**
+	/**
 	 * Returns a new object of class '<em>Ros Service Connection</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Service Connection</em>'.
 	 * @generated
 	 */
-    RosServiceConnection createRosServiceConnection();
+	RosServiceConnection createRosServiceConnection();
 
-                /**
+	/**
 	 * Returns a new object of class '<em>Ros Action Connection</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Ros Action Connection</em>'.
 	 * @generated
 	 */
-    RosActionConnection createRosActionConnection();
+	RosActionConnection createRosActionConnection();
 
-                /**
+	/**
 	 * Returns a new object of class '<em>Sub System</em>'.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return a new object of class '<em>Sub System</em>'.
 	 * @generated
 	 */
-    SubSystem createSubSystem();
+	SubSystem createSubSystem();
 
-                                                                /**
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @return the package supported by this factory.
 	 * @generated
 	 */
-    RossystemPackage getRossystemPackage();
+	RossystemPackage getRossystemPackage();
 
 } //RossystemFactory

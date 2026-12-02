@@ -13,7 +13,13 @@ System returns System:
 RosSystem returns System:
     (name=EString':' | name=AddedKeywordName)
     BEGIN
-        ('fromFile:' fromFile=EString)?
+        ('fromFile:' fromFile=EString
+            ('launchArguments:'
+                BEGIN
+                launchArguments+=LaunchArgument+
+                END
+            )?
+        )?
         (
         ('subSystems:'
             BEGIN
@@ -44,6 +50,12 @@ RosSystem returns System:
         (extensions+=ExtensionBlock)
         )*
     END;
+
+// Passed to the launch file named in fromFile: when this system is included as a subsystem.
+// Launch argument names such as namespace or type lex as colon keywords, so those are accepted too.
+LaunchArgument returns LaunchArgument:
+    '-' (name=EString':' | name=ExtensionColonKey | name=AddedKeywordName) value=EString
+;
 
 SubSystem returns SubSystem:
     system=[System|EString]
@@ -159,7 +171,7 @@ RosActionConnection returns RosActionConnection:
 
 @Override
 AddedKeywordName returns ecore::EString:
-    'slots:';
+    'slots:' | 'launchArguments:';
 
 @Override
 ExtensionColonKey returns ecore::EString:

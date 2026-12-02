@@ -11,6 +11,7 @@ import org.eclipse.emf.ecore.impl.EFactoryImpl;
 import org.eclipse.emf.ecore.plugin.EcorePlugin;
 
 import system.InterfaceReference;
+import system.LaunchArgument;
 import system.RosActionClientReference;
 import system.RosActionConnection;
 import system.RosActionServerReference;
@@ -39,13 +40,13 @@ import system.SubSystem;
  * @generated
  */
 public class RossystemFactoryImpl extends EFactoryImpl implements RossystemFactory {
-    /**
+	/**
 	 * Creates the default factory implementation.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    public static RossystemFactory init() {
+	public static RossystemFactory init() {
 		try {
 			RossystemFactory theRossystemFactory = (RossystemFactory)EPackage.Registry.INSTANCE.getEFactory(RossystemPackage.eNS_URI);
 			if (theRossystemFactory != null) {
@@ -58,28 +59,29 @@ public class RossystemFactoryImpl extends EFactoryImpl implements RossystemFacto
 		return new RossystemFactoryImpl();
 	}
 
-    /**
+	/**
 	 * Creates an instance of the factory.
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    public RossystemFactoryImpl() {
+	public RossystemFactoryImpl() {
 		super();
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public EObject create(EClass eClass) {
+	@Override
+	public EObject create(EClass eClass) {
 		switch (eClass.getClassifierID()) {
 			case RossystemPackage.SYSTEM: return createSystem();
 			case RossystemPackage.ROSSYSTEM: return createRossystem();
 			case RossystemPackage.PROCESS: return createProcess();
 			case RossystemPackage.ROS_NODE: return createRosNode();
+			case RossystemPackage.LAUNCH_ARGUMENT: return createLaunchArgument();
 			case RossystemPackage.SLOT_ATTACHMENT: return createSlotAttachment();
 			case RossystemPackage.ROS_INTERFACE: return createRosInterface();
 			case RossystemPackage.INTERFACE_REFERENCE: return createInterfaceReference();
@@ -102,51 +104,62 @@ public class RossystemFactoryImpl extends EFactoryImpl implements RossystemFacto
 		}
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public system.System createSystem() {
+	@Override
+	public system.System createSystem() {
 		SystemImpl system = new SystemImpl();
 		return system;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public Rossystem createRossystem() {
+	@Override
+	public Rossystem createRossystem() {
 		RossystemImpl rossystem = new RossystemImpl();
 		return rossystem;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public system.Process createProcess() {
+	@Override
+	public system.Process createProcess() {
 		ProcessImpl process = new ProcessImpl();
 		return process;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosNode createRosNode() {
+	@Override
+	public RosNode createRosNode() {
 		RosNodeImpl rosNode = new RosNodeImpl();
 		return rosNode;
 	}
 
-    /**
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public LaunchArgument createLaunchArgument() {
+		LaunchArgumentImpl launchArgument = new LaunchArgumentImpl();
+		return launchArgument;
+	}
+
+	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
@@ -159,198 +172,198 @@ public class RossystemFactoryImpl extends EFactoryImpl implements RossystemFacto
 
 	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosInterface createRosInterface() {
+	@Override
+	public RosInterface createRosInterface() {
 		RosInterfaceImpl rosInterface = new RosInterfaceImpl();
 		return rosInterface;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public InterfaceReference createInterfaceReference() {
+	@Override
+	public InterfaceReference createInterfaceReference() {
 		InterfaceReferenceImpl interfaceReference = new InterfaceReferenceImpl();
 		return interfaceReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosPublisherReference createRosPublisherReference() {
+	@Override
+	public RosPublisherReference createRosPublisherReference() {
 		RosPublisherReferenceImpl rosPublisherReference = new RosPublisherReferenceImpl();
 		return rosPublisherReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosSubscriberReference createRosSubscriberReference() {
+	@Override
+	public RosSubscriberReference createRosSubscriberReference() {
 		RosSubscriberReferenceImpl rosSubscriberReference = new RosSubscriberReferenceImpl();
 		return rosSubscriberReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosServiceServerReference createRosServiceServerReference() {
+	@Override
+	public RosServiceServerReference createRosServiceServerReference() {
 		RosServiceServerReferenceImpl rosServiceServerReference = new RosServiceServerReferenceImpl();
 		return rosServiceServerReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosServiceClientReference createRosServiceClientReference() {
+	@Override
+	public RosServiceClientReference createRosServiceClientReference() {
 		RosServiceClientReferenceImpl rosServiceClientReference = new RosServiceClientReferenceImpl();
 		return rosServiceClientReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosActionServerReference createRosActionServerReference() {
+	@Override
+	public RosActionServerReference createRosActionServerReference() {
 		RosActionServerReferenceImpl rosActionServerReference = new RosActionServerReferenceImpl();
 		return rosActionServerReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosActionClientReference createRosActionClientReference() {
+	@Override
+	public RosActionClientReference createRosActionClientReference() {
 		RosActionClientReferenceImpl rosActionClientReference = new RosActionClientReferenceImpl();
 		return rosActionClientReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosParameterReference createRosParameterReference() {
+	@Override
+	public RosParameterReference createRosParameterReference() {
 		RosParameterReferenceImpl rosParameterReference = new RosParameterReferenceImpl();
 		return rosParameterReference;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosParameter createRosParameter() {
+	@Override
+	public RosParameter createRosParameter() {
 		RosParameterImpl rosParameter = new RosParameterImpl();
 		return rosParameter;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosSystemConnection createRosSystemConnection() {
+	@Override
+	public RosSystemConnection createRosSystemConnection() {
 		RosSystemConnectionImpl rosSystemConnection = new RosSystemConnectionImpl();
 		return rosSystemConnection;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosConnection createRosConnection() {
+	@Override
+	public RosConnection createRosConnection() {
 		RosConnectionImpl rosConnection = new RosConnectionImpl();
 		return rosConnection;
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosTopicConnection createRosTopicConnection() {
+	@Override
+	public RosTopicConnection createRosTopicConnection() {
 		RosTopicConnectionImpl rosTopicConnection = new RosTopicConnectionImpl();
 		return rosTopicConnection;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosServiceConnection createRosServiceConnection() {
+	@Override
+	public RosServiceConnection createRosServiceConnection() {
 		RosServiceConnectionImpl rosServiceConnection = new RosServiceConnectionImpl();
 		return rosServiceConnection;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RosActionConnection createRosActionConnection() {
+	@Override
+	public RosActionConnection createRosActionConnection() {
 		RosActionConnectionImpl rosActionConnection = new RosActionConnectionImpl();
 		return rosActionConnection;
 	}
 
-                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public SubSystem createSubSystem() {
+	@Override
+	public SubSystem createSubSystem() {
 		SubSystemImpl subSystem = new SubSystemImpl();
 		return subSystem;
 	}
 
-                                                                /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-    @Override
-    public RossystemPackage getRossystemPackage() {
+	@Override
+	public RossystemPackage getRossystemPackage() {
 		return (RossystemPackage)getEPackage();
 	}
 
-    /**
+	/**
 	 * <!-- begin-user-doc -->
-     * <!-- end-user-doc -->
+	 * <!-- end-user-doc -->
 	 * @deprecated
 	 * @generated
 	 */
-    @Deprecated
-    public static RossystemPackage getPackage() {
+	@Deprecated
+	public static RossystemPackage getPackage() {
 		return RossystemPackage.eINSTANCE;
 	}
 

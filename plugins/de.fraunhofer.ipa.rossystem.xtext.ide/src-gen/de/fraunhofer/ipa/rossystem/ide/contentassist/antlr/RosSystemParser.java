@@ -35,6 +35,7 @@ public class RosSystemParser extends AbstractContentAssistParser {
 		private static void init(ImmutableMap.Builder<AbstractElement, String> builder, RosSystemGrammarAccess grammarAccess) {
 			builder.put(grammarAccess.getRosSystemAccess().getAlternatives_0(), "rule__RosSystem__Alternatives_0");
 			builder.put(grammarAccess.getRosSystemAccess().getAlternatives_3(), "rule__RosSystem__Alternatives_3");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getAlternatives_1(), "rule__LaunchArgument__Alternatives_1");
 			builder.put(grammarAccess.getProcessAccess().getAlternatives_1(), "rule__Process__Alternatives_1");
 			builder.put(grammarAccess.getRosNodeAccess().getAlternatives_1(), "rule__RosNode__Alternatives_1");
 			builder.put(grammarAccess.getSlotAttachmentAccess().getAlternatives_0(), "rule__SlotAttachment__Alternatives_0");
@@ -43,6 +44,7 @@ public class RosSystemParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getRosParameterAccess().getAlternatives_1(), "rule__RosParameter__Alternatives_1");
 			builder.put(grammarAccess.getConnectionAccess().getAlternatives(), "rule__Connection__Alternatives");
 			builder.put(grammarAccess.getRosConnectionAccess().getAlternatives(), "rule__RosConnection__Alternatives");
+			builder.put(grammarAccess.getAddedKeywordNameAccess().getAlternatives(), "rule__AddedKeywordName__Alternatives");
 			builder.put(grammarAccess.getExtensionColonKeyAccess().getAlternatives(), "rule__ExtensionColonKey__Alternatives");
 			builder.put(grammarAccess.getNamespaceAccess().getAlternatives(), "rule__Namespace__Alternatives");
 			builder.put(grammarAccess.getRosParamNamesAccess().getAlternatives(), "rule__RosParamNames__Alternatives");
@@ -67,11 +69,14 @@ public class RosSystemParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getRosSystemAccess().getGroup(), "rule__RosSystem__Group__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_0_0(), "rule__RosSystem__Group_0_0__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_2(), "rule__RosSystem__Group_2__0");
+			builder.put(grammarAccess.getRosSystemAccess().getGroup_2_2(), "rule__RosSystem__Group_2_2__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_3_0(), "rule__RosSystem__Group_3_0__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_3_1(), "rule__RosSystem__Group_3_1__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_3_2(), "rule__RosSystem__Group_3_2__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_3_3(), "rule__RosSystem__Group_3_3__0");
 			builder.put(grammarAccess.getRosSystemAccess().getGroup_3_4(), "rule__RosSystem__Group_3_4__0");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getGroup(), "rule__LaunchArgument__Group__0");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getGroup_1_0(), "rule__LaunchArgument__Group_1_0__0");
 			builder.put(grammarAccess.getProcessAccess().getGroup(), "rule__Process__Group__0");
 			builder.put(grammarAccess.getProcessAccess().getGroup_1_0(), "rule__Process__Group_1_0__0");
 			builder.put(grammarAccess.getProcessAccess().getGroup_3(), "rule__Process__Group_3__0");
@@ -203,12 +208,17 @@ public class RosSystemParser extends AbstractContentAssistParser {
 			builder.put(grammarAccess.getRosSystemAccess().getNameAssignment_0_0_0(), "rule__RosSystem__NameAssignment_0_0_0");
 			builder.put(grammarAccess.getRosSystemAccess().getNameAssignment_0_1(), "rule__RosSystem__NameAssignment_0_1");
 			builder.put(grammarAccess.getRosSystemAccess().getFromFileAssignment_2_1(), "rule__RosSystem__FromFileAssignment_2_1");
+			builder.put(grammarAccess.getRosSystemAccess().getLaunchArgumentsAssignment_2_2_2(), "rule__RosSystem__LaunchArgumentsAssignment_2_2_2");
 			builder.put(grammarAccess.getRosSystemAccess().getComponentsAssignment_3_0_2(), "rule__RosSystem__ComponentsAssignment_3_0_2");
 			builder.put(grammarAccess.getRosSystemAccess().getProcessesAssignment_3_1_2(), "rule__RosSystem__ProcessesAssignment_3_1_2");
 			builder.put(grammarAccess.getRosSystemAccess().getComponentsAssignment_3_2_2(), "rule__RosSystem__ComponentsAssignment_3_2_2");
 			builder.put(grammarAccess.getRosSystemAccess().getParameterAssignment_3_3_2(), "rule__RosSystem__ParameterAssignment_3_3_2");
 			builder.put(grammarAccess.getRosSystemAccess().getConnectionsAssignment_3_4_2(), "rule__RosSystem__ConnectionsAssignment_3_4_2");
 			builder.put(grammarAccess.getRosSystemAccess().getExtensionsAssignment_3_5(), "rule__RosSystem__ExtensionsAssignment_3_5");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getNameAssignment_1_0_0(), "rule__LaunchArgument__NameAssignment_1_0_0");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getNameAssignment_1_1(), "rule__LaunchArgument__NameAssignment_1_1");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getNameAssignment_1_2(), "rule__LaunchArgument__NameAssignment_1_2");
+			builder.put(grammarAccess.getLaunchArgumentAccess().getValueAssignment_2(), "rule__LaunchArgument__ValueAssignment_2");
 			builder.put(grammarAccess.getSubSystemAccess().getSystemAssignment(), "rule__SubSystem__SystemAssignment");
 			builder.put(grammarAccess.getProcessAccess().getNameAssignment_1_0_0(), "rule__Process__NameAssignment_1_0_0");
 			builder.put(grammarAccess.getProcessAccess().getNameAssignment_1_1(), "rule__Process__NameAssignment_1_1");

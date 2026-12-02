@@ -548,6 +548,61 @@ class RosSystemValidator extends AbstractRosSystemValidator {
         "not", "not-equals", "or", "param", "var"
     )
 
+    /** The error for the $(...) expressions of a value written at {@code place}, or null. */
+    private def String substitutionSyntaxProblem(String strVal, String place) {
+        // Check balanced parentheses
+        var depth = 0
+        for (var k = 0; k < strVal.length(); k++) {
+            val c = strVal.substring(k, k + 1)
+            if (c == "(") {
+                depth++
+            } else if (c == ")") {
+                depth--
+            }
+            if (depth < 0) {
+                return "Launch substitution expression in " + place + " has unbalanced parentheses."
+            }
+        }
+        if (depth != 0) {
+            return "Launch substitution expression in " + place + " has unbalanced parentheses."
+        }
+
+        // Check substitution names
+        var idx = strVal.indexOf("$(")
+        while (idx != -1) {
+            val startName = idx + 2
+            var endName = startName
+            while (endName < strVal.length() &&
+                   (Character.isLetterOrDigit(strVal.charAt(endName)) || strVal.substring(endName, endName + 1) == "_" || strVal.substring(endName, endName + 1) == "-")) {
+                endName++
+            }
+            val subName = strVal.substring(startName, endName)
+            if (subName.length == 0 || !KNOWN_SUBSTITUTIONS.contains(subName)) {
+                return "Unknown launch substitution '" + subName + "' in " + place + "."
+            }
+            idx = strVal.indexOf("$(", startName)
+        }
+        return null
+    }
+
+    @Check
+    def void checkLaunchArguments(System system) {
+        val names = new HashSet<String>()
+        for (argument : system.launchArguments) {
+            if (argument.name.nullOrEmpty) {
+                error("A launch argument needs a name.", argument, null)
+            } else if (!names.add(argument.name)) {
+                error("Launch argument '" + argument.name + "' is given more than once.", argument, null)
+            }
+            if (argument.value !== null && argument.value.contains("$(")) {
+                val problem = substitutionSyntaxProblem(argument.value, "launch argument '" + argument.name + "'")
+                if (problem !== null) {
+                    error(problem, argument, null)
+                }
+            }
+        }
+    }
+
     @Check
     def void CheckParameter (RosParameter rosparam){
         if (rosparam === null || rosparam.value === null) {
@@ -556,43 +611,10 @@ class RosSystemValidator extends AbstractRosSystemValidator {
         if (rosparam.value instanceof ParameterString || rosparam.value.eClass.name.contains("ParameterString")) {
             val strVal = (rosparam.value as ParameterString).value
             if (strVal !== null && strVal.contains("$(")) {
-                // Check balanced parentheses
-                var depth = 0
-                var boolean unbalanced = false
-                for (var k = 0; k < strVal.length(); k++) {
-                    val c = strVal.substring(k, k + 1)
-                    if (c == "(") {
-                        depth++
-                    } else if (c == ")") {
-                        depth--
-                        if (depth < 0) {
-                            unbalanced = true
-                        }
-                    }
-                }
-                if (depth != 0) {
-                    unbalanced = true
-                }
-                if (unbalanced) {
-                    error("Launch substitution expression in parameter '" + rosparam.name + "' has unbalanced parentheses.", rosparam, null)
+                val problem = substitutionSyntaxProblem(strVal, "parameter '" + rosparam.name + "'")
+                if (problem !== null) {
+                    error(problem, rosparam, null)
                     return
-                }
-
-                // Check substitution names
-                var idx = strVal.indexOf("$(")
-                while (idx != -1) {
-                    val startName = idx + 2
-                    var endName = startName
-                    while (endName < strVal.length() && 
-                           (Character.isLetterOrDigit(strVal.charAt(endName)) || strVal.substring(endName, endName + 1) == "_" || strVal.substring(endName, endName + 1) == "-")) {
-                        endName++
-                    }
-                    val subName = strVal.substring(startName, endName)
-                    if (subName.length == 0 || !KNOWN_SUBSTITUTIONS.contains(subName)) {
-                        error("Unknown launch substitution '" + subName + "' in parameter '" + rosparam.name + "'.", rosparam, null)
-                        return
-                    }
-                    idx = strVal.indexOf("$(", startName)
                 }
 
                 // Check $(var X) variables are declared as system-level parameters or by an included subsystem
