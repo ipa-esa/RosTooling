@@ -37,7 +37,7 @@ Use `unknown` only if none fits.
 Reply with ONE JSON object and nothing else (no markdown fence, no prose):
 
 {
-  "type": "bug" | "feature",
+  "type": "bug" | "feature" | "unknown",
   "area": "<one area label above, 'unknown' or 'none'>",
   "severity": "low" | "medium" | "high",
   "repo_fit": "this" | "sibling" | "unclear",
@@ -50,4 +50,4 @@ Reply with ONE JSON object and nothing else (no markdown fence, no prose):
   "suspected_files": ["<repo-relative paths you are fairly sure about, else empty>"]
 }
 
-Rules: `severity` is `high` only for crashes, data loss or a broken build/release. Keep every list at most 6 entries and every string under 300 characters. Do not invent file paths, versions or steps that are not supported by the report. Write in English.
+Rules: use `type` `unknown` when the report does not describe a problem or a request (empty, one word, only instructions or noise); then list what is needed in `missing_info`. `severity` is `high` only for crashes, data loss or a broken build/release. Keep every list at most 6 entries and every string under 300 characters. Do not invent file paths, versions or steps that are not supported by the report. Write in English.

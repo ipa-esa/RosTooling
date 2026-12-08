@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 MARKER = "<!-- triage:v1"
 BOT_LOGIN = "github-actions[bot]"
 MANAGED_STATUS = ("status:triaged", "status:needs-info", "status:wrong-repo")
-TYPES = ("bug", "feature")
+TYPES = ("bug", "feature", "unknown")
 SEVERITIES = ("low", "medium", "high")
 REPO_FITS = ("this", "sibling", "unclear")
 MAX_BODY = 8000
@@ -107,6 +107,9 @@ def validate(obj, areas):
         area = "none"
     elif area not in areas:
         area = "unknown"
+    missing = _str_list(obj.get("missing_info"))
+    if obj["type"] == "unknown" and not missing:
+        missing = ["Describe the problem or the feature you would like"]
     files = [f for f in (obj.get("suspected_files") or [])[:6]
              if isinstance(f, str) and PATH_RE.match(f) and ".." not in f.split("/") and not f.startswith("/")]
     return {
@@ -116,7 +119,7 @@ def validate(obj, areas):
         "expected": clean(obj.get("expected"), 300),
         "actual": clean(obj.get("actual"), 300),
         "repro_hints": _str_list(obj.get("repro_hints")),
-        "missing_info": _str_list(obj.get("missing_info")),
+        "missing_info": missing,
         "suspected_files": files,
     }
 
@@ -128,13 +131,13 @@ def decide_labels(res, existing, repo_labels):
     add, remove = set(), set()
     if res["repo_fit"] == "sibling":
         status = "status:wrong-repo"
-    elif res["missing_info"]:
+    elif res["missing_info"] or res["type"] == "unknown":
         status = "status:needs-info"
     else:
         status = "status:triaged"
     add.add(status)
     remove |= {s for s in MANAGED_STATUS if s != status}
-    if not any(l.startswith("type:") for l in existing):
+    if res["type"] != "unknown" and not any(l.startswith("type:") for l in existing):
         add.add(f"type:{res['type']}")
     if res["area"] not in ("unknown", "none") and not any(l.startswith("area:") for l in existing):
         add.add(res["area"])
@@ -153,7 +156,7 @@ def render_comment(res, cfg, model):
                   f"(https://github.com/{sib}/issues): {res['repo_fit_reason']}",
                   "A maintainer will review and transfer the issue.", ""]
     else:
-        lines += [f"**Type:** {res['type']} · **Area:** `{res['area']}` · **Severity:** {res['severity']}", ""]
+        lines += [f"**Type:** {'not determined' if res['type'] == 'unknown' else res['type']} · **Area:** `{res['area']}` · **Severity:** {res['severity']}", ""]
         if res["expected"] or res["actual"]:
             lines += [f"**Expected:** {res['expected'] or 'n/a'}", f"**Actual:** {res['actual'] or 'n/a'}", ""]
         if res["repro_hints"]:

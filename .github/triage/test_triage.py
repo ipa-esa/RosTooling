@@ -90,6 +90,12 @@ class Labels(unittest.TestCase):
         self.assertNotIn("area:lsp", add)
         self.assertEqual(rem, {"status:needs-info"})
 
+    def test_unknown_type_gets_no_type_label_and_needs_info(self):
+        r = triage.validate({"type": "unknown", "area": "unknown", "repo_fit": "this"}, AREAS)
+        self.assertTrue(r["missing_info"])
+        add, _ = triage.decide_labels(r, [], ALL)
+        self.assertEqual(add, {"status:needs-info"})
+
     def test_never_adds_labels_missing_from_repo(self):
         add, _ = triage.decide_labels(self.res(), [], {"status:triaged"})
         self.assertEqual(add, {"status:triaged"})
