@@ -31,6 +31,8 @@ class Guards(unittest.TestCase):
         self.assertTrue(triage.should_triage("issue_comment", p, ni, "rep")[0])
         self.assertFalse(triage.should_triage("issue_comment", p, ni, "someone")[0])
         self.assertFalse(triage.should_triage("issue_comment", p, issue(), "rep")[0])
+        both = issue(labels=[{"name": "status:needs-info"}, {"name": "status:in-review"}])
+        self.assertFalse(triage.should_triage("issue_comment", p, both, "rep")[0])
 
 
 class Validation(unittest.TestCase):

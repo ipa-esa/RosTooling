@@ -46,6 +46,8 @@ def should_triage(event_name, payload, issue, comment_author=None):
     if event_name == "issues":
         return True, "new issue"
     if event_name == "issue_comment":
+        if "status:in-review" in labels:
+            return False, "already in review"
         if "status:needs-info" not in labels:
             return False, "not waiting for info"
         if comment_author != (issue.get("user") or {}).get("login"):

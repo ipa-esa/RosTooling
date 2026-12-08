@@ -8,6 +8,9 @@
     "Problems with how VS Code shows or drives things (Studio webview, commands, MCP tools, installing the vsix, Open VSX) belong in the Extension repository.",
     "Grammar, metamodel, generator output and the GLSP server belong HERE even when the reporter noticed them in VS Code."
   ],
+  "integration_branch": "devel",
+  "sensitive_paths": [".github/", ".opencode/", ".claude/", ".agents/", "scripts/", "pom.xml", ".mvn/", "mvnw", "mvnw.cmd", "AGENTS.md", "CLAUDE.md", ".pre-commit-config.yaml"],
+  "test_markers": ["/tests/", "/test/", "Test.java"],
   "areas": {
     "area:metamodel": "Ecore metamodels: ros, rossystem, edit/editor plugins",
     "area:xtext": "Xtext grammars, scoping, validation, formatting",
