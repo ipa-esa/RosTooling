@@ -1,0 +1,153 @@
+{
+  "_comment": "Role registry for scripts/stage. Change which agent/model fills a role here, in agents/local.json (untracked, wins over this file), in the Orca bot (its agent), or per run with `stage run ROLE --agent A --model M --effort E`.",
+  "schema": 1,
+  "orca_agents": [
+    "claude",
+    "antigravity",
+    "opencode",
+    "codex"
+  ],
+  "repos": {
+    "ipa-esa/RosTooling": {
+      "default_branch": "esa/main",
+      "integration_branch": "devel",
+      "test_command": "./mvnw clean verify -f plugins/de.fraunhofer.ipa.ros.parent/pom.xml"
+    },
+    "ipa-esa/RosTooling_Extension": {
+      "default_branch": "main",
+      "integration_branch": "devel",
+      "test_command": null,
+      "_comment": "Set test_command once the Extension's build/test command is known; `stage test` refuses to run without it."
+    }
+  },
+  "test": {
+    "image": "eclipse-temurin:21-jdk",
+    "timeout_s": 3600,
+    "network": true
+  },
+  "protected": [
+    ".github/**",
+    "agents/**",
+    "scripts/**",
+    "**/pom.xml",
+    "**/MANIFEST.MF",
+    "**/build.properties",
+    "mvnw",
+    "mvnw.cmd",
+    ".mvn/**",
+    ".opencode/**",
+    ".claude/**",
+    ".gemini/**",
+    ".agents/**",
+    ".mcp.json",
+    ".gitignore",
+    ".gitmodules",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md"
+  ],
+  "test_paths": [
+    "**/src/test/**",
+    "**/src-test/**",
+    "**/*Test.java",
+    "**/*Tests.java",
+    "**/*Test.xtend",
+    "**/*Tests.xtend",
+    "**/*.tests/**",
+    "**/*.ui.tests/**"
+  ],
+  "roles": {
+    "reproducer": {
+      "purpose": "Reproduce a bug with a failing test or script; report reproduced / cannot-reproduce.",
+      "bot": "bug-investigation",
+      "agent": "antigravity",
+      "model": null,
+      "effort": "high",
+      "prompt": "agents/roles/reproducer.md",
+      "applies_to": [
+        "bug"
+      ],
+      "writes": [
+        "test_paths",
+        ".agent/**"
+      ],
+      "handoff": "reproducer",
+      "timeout_s": 2700
+    },
+    "orchestrator": {
+      "purpose": "Write SPEC.md (what to change, acceptance criteria, files) from the issue and the reproducer's findings.",
+      "bot": "orchestrator",
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "prompt": "agents/roles/orchestrator.md",
+      "applies_to": [
+        "bug",
+        "feature"
+      ],
+      "writes": [
+        ".agent/**"
+      ],
+      "handoff": "orchestrator",
+      "timeout_s": 1800
+    },
+    "test-writer": {
+      "purpose": "Write tests from the approved SPEC. They must fail before the fix.",
+      "bot": "test-writer",
+      "agent": "claude",
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "prompt": "agents/roles/test-writer.md",
+      "applies_to": [
+        "bug",
+        "feature"
+      ],
+      "writes": [
+        "test_paths",
+        ".agent/**"
+      ],
+      "handoff": "test-writer",
+      "timeout_s": 2700
+    },
+    "implementer": {
+      "purpose": "Make the failing tests pass with the smallest change that satisfies SPEC.md. May not edit tests.",
+      "bot": "implementer",
+      "agent": "claude",
+      "model": "claude-haiku-5-5",
+      "effort": "high",
+      "prompt": "agents/roles/implementer.md",
+      "applies_to": [
+        "bug",
+        "feature"
+      ],
+      "writes": [
+        "!test_paths",
+        ".agent/**"
+      ],
+      "handoff": "implementer",
+      "timeout_s": 3600
+    }
+  },
+  "backlog": {
+    "bot": "backlog",
+    "backend": "claude-print",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "fhgenie_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "prompt": "agents/roles/backlog.md",
+    "automation_name": "RosTooling backlog",
+    "schedule": "weekdays",
+    "time": "08:00",
+    "max_candidates": 60,
+    "excluded_labels": [
+      "status:needs-info",
+      "status:wrong-repo",
+      "status:cannot-reproduce",
+      "status:in-review"
+    ],
+    "required_any_label": [
+      "status:triaged",
+      "status:reproduced"
+    ]
+  }
+}
