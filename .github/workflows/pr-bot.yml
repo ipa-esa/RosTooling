@@ -7,11 +7,12 @@ name: PR bot
 #   - never check out the PR head or run anything from it
 #   - never interpolate PR fields (title, body, branch) into a shell command
 #   - the bot reads the PR only through the GitHub API, as untrusted text
-# Fork PRs are skipped (job condition and in the script).
+# Fork PRs are skipped (job condition and in the script). Only PRs into the
+# repository's default branch or `devel` are handled, whatever the default
+# branch is called (esa/main, main, ...); the script checks this again.
 on:
   pull_request_target:
     types: [opened, ready_for_review, reopened]
-    branches: [devel, esa/main]
   workflow_dispatch:
     inputs:
       pr:
@@ -28,7 +29,9 @@ jobs:
   review:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event.pull_request.base.ref == github.event.repository.default_branch ||
+        github.event.pull_request.base.ref == 'devel') &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
        !github.event.pull_request.draft &&
        github.event.pull_request.user.type != 'Bot' &&
        github.actor != 'github-actions[bot]')
