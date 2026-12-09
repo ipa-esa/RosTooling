@@ -13,7 +13,8 @@ Two modes:
              issues close when the promotion is merged.
 
 Env: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH, PR_NUMBER (manual runs),
-     FHGENIE_API_TOKEN, FHGENIE_BASE_URL, FHGENIE_MODEL, FHGENIE_REASONING.
+     FHGENIE_API_TOKEN, FHGENIE_BASE_URL, FHGENIE_MODEL, FHGENIE_PR_REASONING (default max),
+     FHGENIE_PR_TIMEOUT (seconds per attempt, default 300).
 Flags: --dry-run, --model-response FILE, --pr N
 """
 import argparse
@@ -338,7 +339,8 @@ def main():
             try:
                 raw = open(a.model_response).read() if a.model_response else T.call_model(
                     system, user, os.environ.get("FHGENIE_BASE_URL") or "https://fhgenie.fraunhofer.de/v1", model,
-                    token, os.environ.get("FHGENIE_REASONING") or "low")
+                    token, os.environ.get("FHGENIE_PR_REASONING") or "max",
+                    timeout=int(os.environ.get("FHGENIE_PR_TIMEOUT") or 300))
                 res = validate(extract(raw))
                 break
             except Exception as e:

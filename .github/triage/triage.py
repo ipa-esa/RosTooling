@@ -207,12 +207,12 @@ def build_user_message(issue, comments):
     return "<<<UNTRUSTED_ISSUE\n" + "\n".join(parts).replace("UNTRUSTED_ISSUE", "UNTRUSTED") + "\nUNTRUSTED_ISSUE>>>"
 
 
-def call_model(system, user, base, model, token, effort):
+def call_model(system, user, base, model, token, effort, timeout=120):
     body = {"model": model, "temperature": 0, "reasoning_effort": effort,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)["choices"][0]["message"]["content"]
 
 
