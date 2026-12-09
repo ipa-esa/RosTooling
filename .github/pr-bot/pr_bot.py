@@ -220,7 +220,7 @@ def render_comment(res, issues, facts, model):
     return "\n".join(lines)
 
 
-def render_promotion(prs, issues, default_branch, integration, truncated):
+def render_promotion(prs, issues, default_branch, integration, truncated, unlinked=()):
     block = ["#### Included in this promotion (automated)", ""]
     block += [f"- #{p['number']} {T.clean(p['title'], 100)}" for p in prs] or ["- nothing merged into the integration branch"]
     if truncated:
@@ -230,6 +230,9 @@ def render_promotion(prs, issues, default_branch, integration, truncated):
     comment = ["### Promotion check", "",
                f"`{integration}` into `{default_branch}`: {len(prs)} merged PR(s), {len(issues)} open issue(s) will close on merge.", ""]
     comment += [f"- Fixes #{i}" for i in issues] or ["- no linked open issues found"]
+    if unlinked:
+        comment += ["", "**Merged PRs without a `Fixes #N` line (their issues will not close):** "
+                    + ", ".join(f"#{p['number']}" for p in unlinked)]
     comment += ["", "Merging requires the maintainer's go-ahead that testing is complete.", MARKER]
     return "\n".join(block), "\n".join(comment)
 
@@ -318,7 +321,8 @@ def main():
                 if n not in nums:
                     nums.append(n)
         open_issues = [n for n in nums if load_issue(repo, n, cfg["areas"])]
-        block, comment = render_promotion(prs, open_issues, default_branch, integration, truncated)
+        unlinked = [p for p in prs if not closing_refs(p.get("body"), repo)]
+        block, comment = render_promotion(prs, open_issues, default_branch, integration, truncated, unlinked)
     else:
         files = try_gh([f"repos/{repo}/pulls/{number}/files?per_page=100"]) or []
         too_many = pr.get("changed_files", len(files)) > len(files)

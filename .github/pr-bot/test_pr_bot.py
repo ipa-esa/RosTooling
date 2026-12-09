@@ -131,6 +131,13 @@ class Comments(unittest.TestCase):
         self.assertNotIn("@x", block)
         self.assertIn(B.MARKER, comment)
 
+    def test_promotion_comment_lists_prs_without_closing_keyword(self):
+        _, comment = B.render_promotion([{"number": 8, "title": "t"}], [], "main", "devel", False, [{"number": 8}])
+        self.assertIn("without a `Fixes #N` line", comment)
+        self.assertIn("#8", comment)
+        _, comment = B.render_promotion([{"number": 8, "title": "t"}], [7], "main", "devel", False, [])
+        self.assertNotIn("without a", comment)
+
     def test_policy_flag_for_direct_pr_into_default(self):
         lines = B.facts_lines(pr(base={"ref": "esa/main"}), "esa/main", "devel", [], CFG, 0, False)
         self.assertTrue(any("Branch policy" in l for l in lines))
