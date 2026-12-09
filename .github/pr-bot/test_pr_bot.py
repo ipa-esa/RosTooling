@@ -1,5 +1,7 @@
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -143,6 +145,147 @@ class Comments(unittest.TestCase):
         self.assertTrue(any("Branch policy" in l for l in lines))
         lines = B.facts_lines(pr(), "esa/main", "devel", [], CFG, 0, False)
         self.assertFalse(any("Branch policy" in l for l in lines))
+
+
+class ToolsTest(unittest.TestCase):
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self._o = tempfile.TemporaryDirectory()
+        self.root = os.path.realpath(self._t.name)
+        out = os.path.realpath(self._o.name)
+        os.makedirs(os.path.join(self.root, "a", "src-gen"))
+        os.makedirs(os.path.join(self.root, ".git"))
+        Path(self.root, "a", "Foo.java").write_text("line1\nclass Foo {}\nline3\n")
+        Path(self.root, "a", "src-gen", "Gen.java").write_text("class Foo {} generated\n")
+        Path(self.root, ".git", "config").write_text("[secret] token = abc\n")
+        Path(self.root, "bin.dat").write_bytes(b"\0\1\2")
+        Path(out, "secret.txt").write_text("outside secret\n")
+        os.symlink(os.path.join(out, "secret.txt"), os.path.join(self.root, "link.txt"))
+        os.symlink(out, os.path.join(self.root, "linkdir"))
+        self.b = B.Budget()
+
+    def tearDown(self):
+        self._t.cleanup()
+        self._o.cleanup()
+
+    def run_tool(self, name, **args):
+        return self.b.run(self.root, name, args)
+
+    def test_read_and_list(self):
+        self.assertIn("2: class Foo {}", self.run_tool("read_file", path="a/Foo.java"))
+        self.assertIn("2: class Foo {}", self.run_tool("read_file", path="/a/Foo.java", start_line=2, max_lines=1))
+        self.assertIn("Foo.java", self.run_tool("list_dir", path="a"))
+        self.assertNotIn(".git", self.run_tool("list_dir", path=""))
+
+    def test_rejects_escapes(self):
+        for p in ("../x", "a/../../x", ".git/config", "a/.git", "link.txt", "linkdir/secret.txt", "/etc/passwd"):
+            out = self.run_tool("read_file", path=p)
+            self.assertTrue(out.startswith("error:"), (p, out))
+            self.assertNotIn("secret", out)
+
+    def test_binary_and_bad_args(self):
+        self.assertIn("binary", self.run_tool("read_file", path="bin.dat"))
+        self.assertTrue(self.run_tool("read_file", path="a/Foo.java", start_line="x").startswith("error:"))
+        self.assertTrue(self.run_tool("nope").startswith("error: unknown"))
+        self.assertTrue(self.b.run(self.root, "read_file", ["not", "a", "dict"]).startswith("error:"))
+
+    def test_search_is_literal_skips_generated_git_and_links(self):
+        out = self.run_tool("search", text="class Foo")
+        self.assertIn("a/Foo.java:2:", out)
+        self.assertNotIn("Gen.java", out)
+        self.assertNotIn("secret", self.run_tool("search", text="secret"))
+        self.assertNotIn("outside", self.run_tool("search", text="outside secret"))
+        self.assertTrue(self.run_tool("search", text="ab").startswith("error:"))
+        self.assertEqual(self.run_tool("search", text="(.*)"), "no matches")
+
+    def test_budget_stops_calls(self):
+        b = B.Budget(calls=2)
+        self.assertNotIn("budget", b.run(self.root, "list_dir", {"path": ""}))
+        self.assertNotIn("budget", b.run(self.root, "list_dir", {"path": ""}))
+        self.assertIn("budget used up", b.run(self.root, "list_dir", {"path": ""}))
+        self.assertTrue(b.exhausted())
+
+    def test_budget_time_and_chars(self):
+        t = [0.0]
+        b = B.Budget(seconds=10, clock=lambda: t[0])
+        t[0] = 11
+        self.assertTrue(b.exhausted())
+        b = B.Budget(chars=5)
+        b.run(self.root, "read_file", {"path": "a/Foo.java"})
+        self.assertTrue(b.exhausted())
+
+
+class LoopTest(unittest.TestCase):
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        Path(self._t.name, "f.txt").write_text("hello\n")
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def call(self, i, name, args):
+        return {"id": f"c{i}", "function": {"name": name, "arguments": json.dumps(args)}}
+
+    def test_tool_round_then_final(self):
+        replies = [{"content": None, "tool_calls": [self.call(1, "read_file", {"path": "f.txt"})]},
+                   {"content": '{"summary":"s"}'}]
+        seen = []
+
+        def chat(messages, tools):
+            seen.append((len(messages), tools is not None))
+            return replies.pop(0)
+
+        text, n = B.run_loop([{"role": "user", "content": "x"}], self._t.name, chat)
+        self.assertEqual((text, n), ('{"summary":"s"}', 1))
+        self.assertTrue(all(t for _, t in seen))
+
+    def test_budget_forces_final_answer_without_tools(self):
+        b = B.Budget(calls=1)
+        replies = [{"content": None, "tool_calls": [self.call(1, "list_dir", {"path": ""}), self.call(2, "list_dir", {"path": ""})]},
+                   {"content": "final"}]
+        flags = []
+
+        def chat(messages, tools):
+            flags.append(tools is not None)
+            return replies.pop(0)
+
+        msgs = [{"role": "user", "content": "x"}]
+        text, n = B.run_loop(msgs, self._t.name, chat, b)
+        self.assertEqual(text, "final")
+        self.assertEqual(flags, [True, False])
+        self.assertTrue(any("budget" in str(m.get("content")) for m in msgs if m.get("role") == "tool"))
+
+    def test_bad_arguments_json_is_reported_not_fatal(self):
+        replies = [{"content": None, "tool_calls": [{"id": "c", "function": {"name": "read_file", "arguments": "{oops"}}]},
+                   {"content": "done"}]
+        text, _ = B.run_loop([{"role": "user", "content": "x"}], self._t.name, lambda m, t: replies.pop(0))
+        self.assertEqual(text, "done")
+
+    def test_empty_reply_raises(self):
+        with self.assertRaises(ValueError):
+            B.run_loop([{"role": "user", "content": "x"}], self._t.name, lambda m, t: {"content": ""})
+
+    def test_endless_tool_calls_end_after_max_rounds(self):
+        n = [0]
+
+        def chat(messages, tools):
+            n[0] += 1
+            if tools is None and messages[-1]["role"] == "user" and "final JSON" in messages[-1]["content"] and n[0] > B.MAX_ROUNDS:
+                return {"content": "forced"}
+            return {"content": None, "tool_calls": [self.call(n[0], "list_dir", {"path": ""})]}
+
+        text, _ = B.run_loop([{"role": "user", "content": "x"}], self._t.name, chat, B.Budget(calls=10_000))
+        self.assertEqual(text, "forced")
+
+
+class Analysis(unittest.TestCase):
+    def test_publish_revalidates_untrusted_analysis(self):
+        evil = {"summary": "hi @x https://evil.example", "matches_issue": "yes", "risks": ["<b>"]}
+        r = B.validate(evil)
+        self.assertNotIn("https://", r["summary"])
+        with self.assertRaises(ValueError):
+            B.validate({"summary": "s", "matches_issue": "approve"})
+        self.assertEqual(B.validate(B.validate(evil)), B.validate(evil))
 
 
 if __name__ == "__main__":
