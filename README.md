@@ -11,8 +11,9 @@ The models have associated tools, the following are some examples:
 - Textual editors with grammar highlight, debug functionalities and auto-complete helpers.
 - Validators to check the corretness and check the use of best practices
 - Code geneators to automatically generate code, documentation, helper scripts...
-- [Graphical editor](https://github.com/ipa-esa/RosTooling_Extension.git) (external)
-- [Agentic studio](https://github.com/Mohamedgalil/ipa-rostooling-studio.git) (external)
+- [Graphical editor and VS Code extension](https://github.com/ipa-esa/RosTooling_Extension) (external)
+- [Agentic studio](https://github.com/ipa-esa/ipa-rostooling-studio) (external)
+- Plugin extension projects: `rostooling-bt-plugin` (BehaviorTree) and `rostooling-docker-plugin` (Docker), see [Plugin extension projects](#plugin-extension-projects)
 
 Generated ROS 2 code, built and smoke-tested in the official `ros:<distro>` images
 ([distro matrix](https://github.com/ipa-esa/RosTooling/actions/workflows/distro-matrix.yml), see [tools/distro-matrix](tools/distro-matrix/README.md)):
@@ -44,6 +45,17 @@ Related repositories:
   - ROS1: [rosgraph_monitor](https://github.com/ipa320/rosgraph_monitor)
   - ROS2: [ros2mode](https://github.com/ipa-cmh/ros2model/)
 - Eclipse update site: [RosTooling-update-site](https://github.com/ipa320/RosTooling-update-site)
+
+### Plugin extension projects
+
+Plugins extend RosTooling through the plugin SPI (`de.fraunhofer.ipa.ros.plugin.spi`, API `1.1.0`). They are loaded from a JAR with `--plugins-dir <jar>` and enabled with `--enable-plugins <id>`.
+
+| Plugin | Plugin ID | Adds | Source |
+|---|---|---|---|
+| BehaviorTree (`rostooling-bt-plugin`, `3.6.0`) | `de.fraunhofer.ipa.ros.plugin.bt` | `bt` loader, `@bt:` schema, BehaviorTree.CPP leaf wrappers and Groot2 XML | Fraunhofer IPA internal repository (no public link) |
+| Docker (`rostooling-docker-plugin`, `0.1.0`) | `de.fraunhofer.ipa.ros.plugin.docker` | `@docker:` schema, Dockerfile and `compose.yaml` generation, containers launch file | Local project, no public remote yet |
+
+Build a plugin with `mvn -o test package` in its project, then load `target/<plugin>-<version>.jar`.
 
 Publications:
 - Paper: Bootstrapping MDE Development from ROS Manual Code - Part 1: Metamodeling [IRC19 paper](https://ieeexplore.ieee.org/document/8675668)
