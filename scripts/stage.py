@@ -922,19 +922,36 @@ def collect(cfg):
     return cands
 
 
+def fhgenie_token(b, opencode_config=None):
+    """FHGENIE_API_TOKEN, else the key of the named OpenCode provider (read locally, never printed)."""
+    tok = os.environ.get("FHGENIE_API_TOKEN")
+    if tok:
+        return tok
+    prov = b.get("fhgenie_token_from_opencode_provider")
+    f = opencode_config or Path.home() / ".config" / "opencode" / "opencode.json"
+    if prov and f.exists():
+        try:
+            key = ((json.loads(f.read_text()).get("provider") or {}).get(prov) or {}).get("options", {}).get("apiKey")
+        except ValueError:
+            key = None
+        m = re.match(r"^\{env:([A-Za-z0-9_]+)\}$", key or "")
+        key = os.environ.get(m.group(1)) if m else key
+        if key:
+            return key
+    raise StageError("no FhGenie token: set FHGENIE_API_TOKEN or fhgenie_token_from_opencode_provider in agents/roles.json")
+
+
 def call_ranker(cfg, payload):
     b = cfg["backlog"]
     system = (REPO_ROOT / b["prompt"]).read_text()
     if b["backend"] == "fhgenie":
-        token = os.environ.get("FHGENIE_API_TOKEN")
-        if not token:
-            raise StageError("FHGENIE_API_TOKEN is not set")
+        token = fhgenie_token(b)
         return T.call_model(system, payload, os.environ.get("FHGENIE_BASE_URL", "https://fhgenie.fraunhofer.de/v1"),
                             b["fhgenie_model"], token, b.get("effort", "low"), timeout=180)
     if b["backend"] == "claude-print":
         with tempfile.TemporaryDirectory() as tmp:  # empty cwd: no project settings, no files to read
             cmd = ["claude", "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
-                   "--model", b["model"], "--effort", b.get("effort", "medium"), "--system-prompt", system]
+                   "--model", b["claude_model"], "--effort", b.get("effort", "medium"), "--system-prompt", system]
             p = run(cmd, cwd=tmp, input=payload)
             return p.stdout
     raise StageError(f"unknown backlog backend {b['backend']}")
@@ -990,7 +1007,7 @@ def backlog_schedule(args, cfg):
               "Do not open files, issues or links. Do not run any other command.")
     cmd = ["automations", "create", "--name", b["automation_name"], "--bot", b["bot"], "--trigger", b["schedule"], "--time", b["time"],
            "--runs-in", "new", "--results-to", "chat", "--precheck", f"{me} backlog collect --changed --quiet",
-           "--precheck-timeout", "300", "--agent", "claude", "--model", "claude-haiku-5-5", "--effort", "low", "--prompt", prompt]
+           "--precheck-timeout", "300", "--agent", b["executor"]["agent"], "--model", b["executor"]["model"], "--prompt", prompt]
     shown = " ".join(shlex.quote(c) for c in [os.environ.get("ORCA_CLI_COMMAND", "orca"), *cmd])
     if not args.apply:
         print("Creates a scheduled Orca automation (weekdays 08:00). Review, then run it yourself or add --apply:\n\n" + shown)

@@ -443,6 +443,39 @@ class EndToEnd(unittest.TestCase):
                 self.go(S.cmd_start, ref="o/r#5")
 
 
+class BacklogBackend(unittest.TestCase):
+    def test_default_is_fhgenie_low(self):
+        b = CFG["backlog"]
+        self.assertEqual((b["backend"], b["effort"], b["fhgenie_model"]), ("fhgenie", "low", "deepseek-ai/DeepSeek-V4.1-Flash"))
+        self.assertEqual(b["executor"]["model"], "fhgenie-low/deepseek-ai/DeepSeek-V4.1-Flash")
+
+    def test_token_env_wins_then_opencode_config(self):
+        b = {"fhgenie_token_from_opencode_provider": "fhgenie-low"}
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "opencode.json"
+            f.write_text(json.dumps({"provider": {"fhgenie-low": {"options": {"apiKey": "from-file"}}}}))
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("FHGENIE_API_TOKEN", None)
+                self.assertEqual(S.fhgenie_token(b, f), "from-file")
+                f.write_text(json.dumps({"provider": {"fhgenie-low": {"options": {"apiKey": "{env:MY_KEY}"}}}}))
+                os.environ["MY_KEY"] = "from-env-ref"
+                self.assertEqual(S.fhgenie_token(b, f), "from-env-ref")
+                os.environ["FHGENIE_API_TOKEN"] = "direct"
+                self.assertEqual(S.fhgenie_token(b, f), "direct")
+                os.environ.pop("FHGENIE_API_TOKEN")
+                with self.assertRaises(S.StageError):
+                    S.fhgenie_token({}, Path(t) / "missing.json")
+
+    def test_schedule_uses_opencode_executor(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            S.backlog_schedule(type("A", (), {"apply": False})(), CFG)
+        text = out.getvalue()
+        self.assertIn("--agent opencode", text)
+        self.assertIn("fhgenie-low/deepseek-ai/DeepSeek-V4.1-Flash", text)
+        self.assertNotIn("claude", text)
+
+
 class Docker(unittest.TestCase):
     def test_command_shape(self):
         with tempfile.TemporaryDirectory() as t:

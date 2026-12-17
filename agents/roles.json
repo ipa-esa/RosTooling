@@ -130,10 +130,15 @@
   },
   "backlog": {
     "bot": "backlog",
-    "backend": "claude-print",
-    "model": "claude-haiku-5-5",
-    "effort": "medium",
+    "backend": "fhgenie",
+    "effort": "low",
     "fhgenie_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "fhgenie_token_from_opencode_provider": "fhgenie-low",
+    "claude_model": "claude-haiku-5-5",
+    "executor": {
+      "agent": "opencode",
+      "model": "fhgenie-low/deepseek-ai/DeepSeek-V4.1-Flash"
+    },
     "prompt": "agents/roles/backlog.md",
     "automation_name": "RosTooling backlog",
     "schedule": "weekdays",
