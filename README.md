@@ -30,7 +30,7 @@ Distributions that are not listed, such as Foxy, are not supported. Generated bu
 
 Technical Maintainer: [**ipa-nhg**](https://github.com/ipa-nhg/) (**Nadia Hammoudeh Garcia**, **Fraunhofer IPA**) - **nadia.hammoudeh.garcia@ipa.fraunhofer.de**
 
-The **documentation** of the RosTooling is available under [https://ipa320.github.io/RosTooling.github.io/](https://ipa320.github.io/RosTooling.github.io/).
+The **documentation** of the RosTooling is available under [https://ipa-esa.github.io/RosTooling.github.io/](https://ipa-esa.github.io/RosTooling.github.io/).
 
 
 **Note on source installation:** Source installation documentation is slightly outdated. The ROS xtext plugin is built against newer Eclipse platforms than the one stated in the documentation. Please use Eclipse 2024-09 with maven version 3.9.9.
