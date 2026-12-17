@@ -183,6 +183,11 @@ def _fail(msg):
 
 
 # ------------------------------------------------------------------ state machine
+def satisfied(state, key):
+    """A stage is satisfied when done, or when the repo is verified by GitHub CI instead of a local build."""
+    return key in state["done"] or (state.get("test_mode") == "ci" and key in ("tests_red", "tests_green"))
+
+
 def blocking_reason(role, state, cfg):
     """Why `role` cannot run now, or None."""
     done = state["done"]
@@ -202,7 +207,7 @@ def blocking_reason(role, state, cfg):
     if role == "test-writer":
         return None if "spec_approved" in done else "approve the spec first: stage approve spec"
     if role == "implementer":
-        return None if "tests_red" in done else "tests must fail first: stage test (after the test-writer)"
+        return None if satisfied(state, "tests_red") else "tests must fail first: stage test (after the test-writer)"
     return f"unknown role {role}"
 
 
@@ -220,11 +225,11 @@ def next_action(state):
         return "read .agent/SPEC.md, then: stage approve spec"
     if "test-writer" not in d:
         return "stage run test-writer"
-    if "tests_red" not in d:
+    if not satisfied(state, "tests_red"):
         return "stage test   (tests must fail for the right reason)"
     if "implementer" not in d:
         return "stage run implementer"
-    if "tests_green" not in d:
+    if not satisfied(state, "tests_green"):
         return "stage test   (tests must pass)"
     if "diff_approved" not in d:
         return "review: git -C <worktree> diff <base>...HEAD, then: stage approve diff"
@@ -591,7 +596,7 @@ def cmd_start(args, cfg):
     (wt / ".agent" / "issue.json").write_text(json.dumps(build_issue_json(args.ref, issue, comments, kind), indent=2) + "\n")
     base_sha = git(wt, "rev-parse", "HEAD").stdout.strip()
     save_state(wt, {"schema": 1, "ref": args.ref, "slug": slug, "number": num, "kind": kind, "branch": branch,
-                    "base": base, "base_sha": base_sha, "repo_path": str(repo), "title": T.clean(issue.get("title"), 200),
+                    "base": base, "base_sha": base_sha, "test_mode": rcfg.get("test_mode", "docker"), "repo_path": str(repo), "title": T.clean(issue.get("title"), 200),
                     "created": now(), "done": {}, "allowed_extra": [], "halt": None, "blocked": None})
     print(f"worktree: {wt}\nbranch:   {branch} (from origin/{base})\nkind:     {kind}")
     sel = orca("worktree", "show", "--worktree", f"path:{wt}", check=False)
@@ -771,11 +776,14 @@ def cmd_approve(args, cfg):
             raise StageError("no SPEC.md yet: run the orchestrator first")
         d["spec_approved"] = {"at": now(), "sha256": hashlib.sha256(spec.read_bytes()).hexdigest()[:16]}
     else:
-        if "tests_green" not in d:
-            raise StageError("run `stage test` and get a green result first")
+        if "implementer" not in d:
+            raise StageError("the implementer has not run yet")
         head = git(wt, "rev-parse", "HEAD").stdout.strip()
-        if d["tests_green"].get("head") != head:
-            raise StageError("HEAD changed since the green test run; run `stage test` again")
+        if state.get("test_mode") != "ci":
+            if "tests_green" not in d:
+                raise StageError("run `stage test` and get a green result first")
+            if d["tests_green"].get("head") != head:
+                raise StageError("HEAD changed since the green test run; run `stage test` again")
         d["diff_approved"] = {"at": now(), "head": head}
     save_state(wt, state)
     print(f"approved {args.what}\nnext: {next_action(state)}")
@@ -796,6 +804,9 @@ def cmd_test(args, cfg):
     wt = find_worktree(args.issue, cfg)
     state = load_state(wt)
     rcfg = cfg["repos"][state["slug"]]
+    if state.get("test_mode") == "ci":
+        raise StageError(f"{state['slug']} is verified by GitHub CI, not locally. Run `stage approve diff`, then `stage pr`; "
+                         "CI runs on the draft PR.")
     if not rcfg.get("test_command"):
         raise StageError(f"no test_command for {state['slug']} in agents/roles.json")
     expect = args.expect or ("pass" if "implementer" in state["done"] else "fail")
@@ -837,7 +848,9 @@ def pr_body(state, wt):
         e = state["done"].get(role)
         if e and e.get("summary"):
             parts.append(f"- **{role}** ({e.get('agent') or 'n/a'}): {e['summary']}")
-    parts += ["", "## Checks", "", f"- Full build in Docker: green at `{state['done']['tests_green']['head'][:8]}`",
+    build = ("- Verified by this repository's GitHub CI on this draft PR (no local build)" if state.get("test_mode") == "ci"
+             else f"- Full build in Docker: green at `{state['done']['tests_green']['head'][:8]}`")
+    parts += ["", "## Checks", "", build,
               "- Spec approved and diff reviewed by a human before this PR was opened", "",
               "<sub>Prepared with scripts/stage; agents did not push or open this PR.</sub>"]
     return "\n".join(parts) + "\n"
@@ -848,7 +861,7 @@ def cmd_pr(args, cfg):
     state = load_state(wt)
     d = state["done"]
     head = git(wt, "rev-parse", "HEAD").stdout.strip()
-    for need in ("tests_green", "diff_approved"):
+    for need in (("diff_approved",) if state.get("test_mode") == "ci" else ("tests_green", "diff_approved")):
         if need not in d or d[need].get("head") != head:
             raise StageError(f"{need} is missing or stale for HEAD {head[:8]}; run `stage test` / `stage approve diff`")
     if git(wt, "status", "--porcelain", "-uall").stdout.strip():

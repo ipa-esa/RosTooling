@@ -17,7 +17,8 @@
       "default_branch": "main",
       "integration_branch": "devel",
       "test_command": null,
-      "_comment": "Set test_command once the Extension's build/test command is known; `stage test` refuses to run without it."
+      "test_mode": "ci",
+      "_comment": "GitHub CI (ci.yml) is the test. `stage test` is not used here; agents write tests, `stage pr` opens the draft PR, and you approve the diff based on CI."
     }
   },
   "test": {

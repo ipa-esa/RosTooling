@@ -395,6 +395,41 @@ class EndToEnd(unittest.TestCase):
         with self.assertRaises(S.StageError):
             self.go(S.cmd_pr, issue="o/r#5", dry_run=True)
 
+    def test_ci_mode_skips_local_test_gates(self):
+        self.cfg["repos"]["o/r"]["test_mode"] = "ci"
+        self.go(S.cmd_start, ref="o/r#5")
+        wt = self.wt()
+        self.assertEqual(S.load_state(wt)["test_mode"], "ci")
+
+        def agent(role, obj, files=None):
+            def do(w):
+                for p, c in (files or {}).items():
+                    (w / p).parent.mkdir(parents=True, exist_ok=True)
+                    (w / p).write_text(c)
+                (w / ".agent/handoff").mkdir(parents=True, exist_ok=True)
+                (w / f".agent/handoff/{role}.json").write_text(json.dumps(obj))
+            return do
+
+        self.script += [agent("reproducer", {"status": "reproduced", "summary": "s", "steps": ["x"]}),
+                        agent("orchestrator", {"summary": "p", "spec_file": ".agent/SPEC.md", "acceptance": ["a"]}, {".agent/SPEC.md": "# s\n"}),
+                        agent("test-writer", {"summary": "t", "tests_added": ["src/test/T.java"], "expected_failure": "x"}, {"src/test/T.java": "class T {}\n"}),
+                        agent("implementer", {"summary": "i", "files_changed": ["src/main/A.java"]}, {"src/main/A.java": "class A { int z; }\n"})]
+        self.go(S.cmd_run, role="reproducer", issue="o/r#5")
+        self.go(S.cmd_run, role="orchestrator", issue="o/r#5")
+        self.go(S.cmd_approve, what="spec", issue="o/r#5")
+        self.go(S.cmd_run, role="test-writer", issue="o/r#5")
+        with self.assertRaises(S.StageError) as cm:
+            self.go(S.cmd_test, issue="o/r#5")
+        self.assertIn("GitHub CI", str(cm.exception))
+        rc, out = self.go(S.cmd_run, role="implementer", issue="o/r#5")  # no red run required
+        self.assertEqual(rc, 0, out)
+        self.assertIn("stage approve diff", out)
+        self.go(S.cmd_approve, what="diff", issue="o/r#5")
+        rc, out = self.go(S.cmd_pr, issue="o/r#5", dry_run=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("GitHub CI", out)
+        self.assertIn("--draft", out)
+
     def test_cannot_reproduce_halts(self):
         self.go(S.cmd_start, ref="o/r#5")
         self.script.append(lambda w: ((w / ".agent/handoff").mkdir(parents=True, exist_ok=True),
