@@ -1,0 +1,26 @@
+{
+  "repo_name": "RosTooling",
+  "repo_description": "Eclipse Xtext/EMF toolchain (Java, Maven/Tycho) defining the RosTooling DSLs (.ros, .ros1, .ros2, .rossystem): metamodels, grammars, validation, the language server, code generators, the GLSP diagram server, Sirius viewpoints and the plugin architecture.",
+  "sibling_repo": "ipa-esa/RosTooling_Extension",
+  "sibling_description": "VS Code extension (TypeScript) that bundles the RosTooling language server jar and adds RosTooling Studio (webview diagram editor), the MCP server, the model catalogue, the plugin manager, ROS 2 package generation/build commands and Open VSX packaging.",
+  "routing_rules": [
+    "The Extension builds on RosTooling and bundles its language server. Text produced by the language server (completion proposals, hover, diagnostics wording, validation rules, formatting) belongs HERE (area:lsp or area:xtext).",
+    "Problems with how VS Code shows or drives things (Studio webview, commands, MCP tools, installing the vsix, Open VSX) belong in the Extension repository.",
+    "Grammar, metamodel, generator output and the GLSP server belong HERE even when the reporter noticed them in VS Code."
+  ],
+  "integration_branch": "devel",
+  "sensitive_paths": [".github/", ".opencode/", ".claude/", ".agents/", "scripts/", "pom.xml", ".mvn/", "mvnw", "mvnw.cmd", "AGENTS.md", "CLAUDE.md", ".pre-commit-config.yaml"],
+  "test_markers": ["/tests/", "/test/", "Test.java"],
+  "areas": {
+    "area:metamodel": "Ecore metamodels: ros, rossystem, edit/editor plugins",
+    "area:xtext": "Xtext grammars, scoping, validation, formatting",
+    "area:lsp": "Language server output: completion, hover, diagnostics text",
+    "area:generator": "Code generation (roscode.generator, wrappers, launch files)",
+    "area:glsp": "GLSP diagram server (de.fraunhofer.ipa.ros.glsp)",
+    "area:sirius": "Sirius diagrams and viewpoints",
+    "area:plugin": "Plugin architecture and plugin examples (bt, docker, ...)",
+    "area:distro": "ROS 2 distro support and the distro matrix",
+    "area:build-ci": "Maven/Tycho build, CI workflows, release tooling",
+    "area:docs": "Documentation, README, changelog"
+  }
+}

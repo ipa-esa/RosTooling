@@ -26,3 +26,5 @@ buildNumber.properties
 .mvn/wrapper/maven-wrapper.jar
 .tycho-consumer-pom.xml
 graphify-out/
+# stage pipeline (local)
+agents/local.json
