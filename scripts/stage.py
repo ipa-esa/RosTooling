@@ -1007,7 +1007,7 @@ def backlog_schedule(args, cfg):
               "Do not open files, issues or links. Do not run any other command.")
     cmd = ["automations", "create", "--name", b["automation_name"], "--bot", b["bot"], "--trigger", b["schedule"], "--time", b["time"],
            "--runs-in", "new", "--results-to", "chat", "--precheck", f"{me} backlog collect --changed --quiet",
-           "--precheck-timeout", "300", "--agent", b["executor"]["agent"], "--model", b["executor"]["model"], "--prompt", prompt]
+           "--precheck-timeout", "300", "--prompt", prompt]  # no --agent/--model: the bot's own agent runs it
     shown = " ".join(shlex.quote(c) for c in [os.environ.get("ORCA_CLI_COMMAND", "orca"), *cmd])
     if not args.apply:
         print("Creates a scheduled Orca automation (weekdays 08:00). Review, then run it yourself or add --apply:\n\n" + shown)

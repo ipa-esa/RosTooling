@@ -447,7 +447,6 @@ class BacklogBackend(unittest.TestCase):
     def test_default_is_fhgenie_low(self):
         b = CFG["backlog"]
         self.assertEqual((b["backend"], b["effort"], b["fhgenie_model"]), ("fhgenie", "low", "deepseek-ai/DeepSeek-V4.1-Flash"))
-        self.assertEqual(b["executor"]["model"], "fhgenie-low/deepseek-ai/DeepSeek-V4.1-Flash")
 
     def test_token_env_wins_then_opencode_config(self):
         b = {"fhgenie_token_from_opencode_provider": "fhgenie-low"}
@@ -466,14 +465,14 @@ class BacklogBackend(unittest.TestCase):
                 with self.assertRaises(S.StageError):
                     S.fhgenie_token({}, Path(t) / "missing.json")
 
-    def test_schedule_uses_opencode_executor(self):
+    def test_schedule_does_not_pin_agent_or_model(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             S.backlog_schedule(type("A", (), {"apply": False})(), CFG)
         text = out.getvalue()
-        self.assertIn("--agent opencode", text)
-        self.assertIn("fhgenie-low/deepseek-ai/DeepSeek-V4.1-Flash", text)
-        self.assertNotIn("claude", text)
+        self.assertIn("--bot backlog", text)
+        self.assertNotIn("--agent", text)
+        self.assertNotIn("--model", text)
 
 
 class Docker(unittest.TestCase):
