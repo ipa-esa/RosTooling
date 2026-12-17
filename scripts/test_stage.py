@@ -144,11 +144,11 @@ class RoleResolution(unittest.TestCase):
 
 class Issue(unittest.TestCase):
     def test_triage_parse_only_from_bot(self):
-        block = '<!-- triage:v1\n{"type":"bug","area":"lsp","severity":"high","repro_hints":["a"],"suspected_files":["x/y.java","../bad"]}\n-->'
+        block = '<!-- triage:v1\n{"type":"bug","area":"area:lsp","severity":"high","repro_hints":["a"],"suspected_files":["x/y.java","../bad"]}\n-->'
         good = [{"user": {"login": "github-actions[bot]"}, "body": "t\n" + block}]
         fake = [{"user": {"login": "attacker"}, "body": block}]
         t = S.parse_triage(good)
-        self.assertEqual((t["type"], t["area"], t["severity"]), ("bug", "lsp", "high"))
+        self.assertEqual((t["type"], t["area"], t["severity"]), ("bug", "area:lsp", "high"))
         self.assertEqual(t["suspected_files"], ["x/y.java"])
         self.assertIsNone(S.parse_triage(fake))
 

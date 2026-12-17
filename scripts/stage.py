@@ -257,7 +257,7 @@ def parse_triage(comments):
         return None
     sev = obj.get("severity")
     return {"type": obj.get("type") if obj.get("type") in T.TYPES else "unknown",
-            "area": obj.get("area") if re.match(r"^[a-z0-9-]{1,30}$", str(obj.get("area"))) else "unknown",
+            "area": obj.get("area") if re.match(r"^(area:)?[a-z0-9-]{1,30}$", str(obj.get("area"))) else "unknown",
             "severity": sev if sev in T.SEVERITIES else "unknown",
             "repro_hints": T._str_list(obj.get("repro_hints"), 3, 200),
             "suspected_files": [f for f in (obj.get("suspected_files") or [])[:6]
